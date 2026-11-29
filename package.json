@@ -14,11 +14,10 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.6.0",
-    "@fontsource/barlow": "^5.2.0",
-    "@fontsource/instrument-serif": "^5.2.0",
+    "@fontsource/fahkwang": "^5.2.0",
+    "@fontsource/hedvig-letters-sans": "^5.2.0",
     "astro": "7.4.13",
     "gsap": "^3.13.0",
-    "lenis": "^1.3.0",
     "three": "^0.180.0"
   },
   "devDependencies": {

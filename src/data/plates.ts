@@ -1,35 +1,35 @@
+export const portraitMedia = "(max-width: 700px), (orientation: portrait)";
+export const landscapeMedia = "(min-width: 701px) and (orientation: landscape)";
+
 export const plates = [
   {
-    file: "exterior",
-    name: "The floating castle",
-    type: "Exterior view",
+    id: "exterior",
+    file: "dusk-exterior",
+    name: "The exterior",
     title: "Aincrad",
-    japanese: "アインクラッド",
-    description:
-      "A hundred floors of steel and stone, suspended in an endless sky. A tribute to the world of Sword Art Online.",
-    alt: "The terraced iron castle of Aincrad floats above a sea of clouds at sunset.",
+    action: "Enter the castle",
     floor: null,
+    alt: "Kirito and Asuna look out across the evening clouds towards Aincrad and its red summit.",
   },
   {
-    file: "first-floor",
+    id: "town",
+    file: "dusk-town",
     name: "Town of Beginnings",
-    type: "Floor 01",
-    title: "Beginnings",
-    japanese: "はじまりの街",
-    description:
-      "The adventure begins on the lowest floor, in a town square where ten thousand players first entered a new world.",
-    alt: "Warm light falls across a stone town square beneath the underside of the next floor.",
+    title: "Town of Beginnings",
+    action: "Visit floor 01",
     floor: 1,
+    alt: "Lanterns light the paving stones of the Town of Beginnings beneath the iron ceiling of the next floor.",
   },
   {
-    file: "woodland",
-    name: "The lakeside cabin",
-    type: "Floor 22",
-    title: "The cabin",
-    japanese: "第二十二層",
-    description:
-      "Beyond Coral City, the forest opens onto a quiet lake. A small wooden cabin stands along its shore.",
-    alt: "A timber cabin beside a forest lake, with lamplight reflected in the water.",
+    id: "cabin",
+    file: "dusk-cabin",
+    name: "Lakeside cabin",
+    title: "The lakeside cabin",
+    action: "Visit floor 22",
     floor: 22,
+    alt: "A single cabin window glows on the far shore of a still forest lake.",
   },
 ] as const;
+
+export const floorLink = (floor: number | null) =>
+  floor === null ? "/atlas/" : "/atlas/?floor=" + floor;

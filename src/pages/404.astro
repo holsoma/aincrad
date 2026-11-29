@@ -1,71 +1,67 @@
 ---
 import Base from "../layouts/Base.astro";
-import Icon from "../components/Icon.astro";
 ---
 
-<Base
-  title="Floor not found | Aincrad Archive"
-  description="This floor is outside the archive. Return to the castle or open the floor atlas."
->
+<Base title="Floor not found | Aincrad" description="Return to Aincrad.">
   <section class="missing">
-    <picture>
-      <source media="(max-width:760px)" srcset="/art/exterior-small.webp" />
-      <img
-        src="/art/exterior.webp"
-        alt="Aincrad floating in the evening sky"
-        width="1672"
-        height="941"
-      />
-    </picture>
-    <div>
-      <p class="kicker">404 / Missing record</p>
-      <h1>Floor not found.</h1>
-      <p>The archive has no record at this address.</p>
-      <a class="button" href="/">
-        <Icon name="compass" size={17} />
-        Return to the castle
-      </a>
+    <div class="missing-copy">
+      <h1>Floor not found</h1>
+      <a href="/">Return to the castle</a>
     </div>
   </section>
 </Base>
 <style>
   .missing {
-    isolation: isolate;
     position: relative;
-    overflow: hidden;
-    min-height: 75svh;
-    display: flex;
-    align-items: center;
-    padding: 50px var(--gutter);
+    isolation: isolate;
+    display: grid;
+    align-items: end;
+    min-height: 86svh;
+    padding: 130px var(--gutter) clamp(60px, 9vw, 160px);
+    background: #0c111b;
+    color: #f1eee7;
   }
-  .missing img,
-  .missing::after {
+  .missing::before {
+    content: "";
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: -2;
-  }
-  .missing::after {
-    content: "";
     z-index: -1;
-    background: linear-gradient(90deg, #101414ef, transparent);
+    background:
+      linear-gradient(0deg, rgb(10 15 23 / 90%), transparent 75%),
+      linear-gradient(90deg, rgb(9 17 28 / 80%), rgb(12 22 36 / 18%)),
+      url("/art/dusk-cabin.webp") center / cover no-repeat;
   }
   h1 {
-    font: 400 clamp(70px, 8vw, 132px)/1 var(--serif);
-    letter-spacing: -0.035em;
-    margin: 16px 0;
+    margin: 0;
+    max-width: 9ch;
+    font: 400 clamp(60px, 8vw, 144px)/0.98 var(--display);
+    letter-spacing: -0.05em;
   }
-  .button {
-    margin-top: 24px;
+  .missing a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    margin-top: 26px;
+    border-bottom: 1px solid #c6ccd2;
+    font: 500 16px/1.35 var(--sans);
+    transition: translate 0.22s var(--ease);
   }
-  @media (max-width: 650px) {
-    .missing img {
-      object-position: 76% top;
-    }
-    .missing::after {
-      background: linear-gradient(90deg, #0b0d0cce, #0b0d0c5c);
+  .missing a:hover {
+    translate: 4px 0;
+  }
+  .missing a:active {
+    opacity: 0.7;
+  }
+  @media (max-width: 680px) {
+    .missing::before {
+      background-image:
+        linear-gradient(0deg, rgb(10 15 23 / 90%), transparent 77%),
+        linear-gradient(90deg, rgb(9 17 28 / 45%), transparent),
+        url("/art/dusk-cabin-small.webp");
+      background-position:
+        center,
+        center,
+        65% center;
     }
   }
 </style>

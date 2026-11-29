@@ -87,58 +87,33 @@ const years: { year: number; entries: Entry[] }[] = [
 ---
 
 <Base
-  title="The Aincrad chronicle"
-  description="Follow Kirito and Asuna through two years inside Sword Art Online, from the first login to the raid on floor 75, with optional episode spoilers."
+  title="Chronicle | Aincrad"
+  description="Seven days in the Aincrad arc of Sword Art Online, from the first login in November 2022 to the raid on floor 75."
   section="chronicle"
-  image="/art/first-floor.webp"
+  image="/art/dusk-town.webp"
 >
   <div class="chronicle">
     <header class="chronicle-cover">
       <picture class="cover-image">
-        <source
-          media="(max-width: 600px)"
-          srcset="/art/first-floor-small.webp"
-        />
+        <source media="(max-width: 760px)" srcset="/art/dusk-town-small.webp" />
         <img
-          src="/art/first-floor.webp"
+          src="/art/dusk-town.webp"
           width="1672"
           height="941"
-          alt="Stone arcades open onto a square beneath the steel ceiling of the first floor."
+          alt="Lanterns illuminate the Town of Beginnings beneath the iron ceiling of the next floor."
           fetchpriority="high"
         />
       </picture>
-      <div class="cover-copy">
-        <p class="date-range">
-          <time datetime="2022-11-06">Nov 2022</time>
-          <span aria-hidden="true"></span>
-          <span class="sr-only">to</span>
-          <time datetime="2024-11-07">Nov 2024</time>
-        </p>
-        <h1>
-          The Aincrad
-          <br />
-          <em>chronicle.</em>
-        </h1>
-        <p class="lead">
-          Two years inside Sword Art Online, from the first login to the raid on
-          floor 75.
-        </p>
+      <div class="cover-base">
+        <h1>Chronicle</h1>
+        <nav class="year-nav" aria-label="Jump to a year">
+          {years.map(({ year }) => (
+            <a href={`#year-${year}`}>{year}</a>
+          ))}
+        </nav>
       </div>
-      <p class="plate-caption">
-        Floor 01 <i aria-hidden="true"></i> Town of Beginnings
-      </p>
     </header>
-
     <div class="record">
-      <nav class="year-nav" aria-label="Jump to a year">
-        <span>Jump to year</span>
-        {years.map(({ year }) => (
-          <a href={`#year-${year}`}>
-            {year}
-            <span aria-hidden="true">↓</span>
-          </a>
-        ))}
-      </nav>
       {years.map(({ year, entries }) => (
         <section
           class="year-group"
@@ -153,224 +128,190 @@ const years: { year: number; entries: Entry[] }[] = [
                 <div class="event">
                   <h3>{entry.title}</h3>
                   <p>{entry.text}</p>
+                  {entry.date === "2024-10-25" && (
+                    <a
+                      class="cabin-still"
+                      href="/atlas/?floor=22"
+                      aria-label="Explore the lakeside cabin on floor 22"
+                    >
+                      <picture>
+                        <source
+                          media="(max-width:760px)"
+                          srcset="/art/dusk-cabin-small.webp"
+                        />
+                        <img
+                          src="/art/dusk-cabin.webp"
+                          alt="A small timber cabin stands beside the dark lake."
+                          width="1672"
+                          height="941"
+                          loading="lazy"
+                        />
+                      </picture>
+                    </a>
+                  )}
                   {entry.reveal && (
                     <details>
                       <summary>
-                        <span class="reveal-mark" aria-hidden="true"></span>
-                        {entry.reveal.label}
+                        {entry.reveal.label} <span aria-hidden="true">+</span>
                       </summary>
                       <p>{entry.reveal.text}</p>
                     </details>
                   )}
+                  <a
+                    class="episode"
+                    href={`https://www.swordart-onlineusa.com/aincrad/story/?no=${entry.episode}`}
+                    aria-label={`Episode ${Number(entry.episode)} official guide`}
+                  >
+                    Episode {Number(entry.episode)}{" "}
+                    <span aria-hidden="true">↗</span>
+                  </a>
                 </div>
-                <a
-                  class="episode"
-                  href={`https://www.swordart-onlineusa.com/aincrad/story/?no=${entry.episode}`}
-                  aria-label={`Ep. ${entry.episode} official guide`}
-                >
-                  Ep. {entry.episode} <span aria-hidden="true">↗</span>
-                </a>
               </li>
             ))}
           </ol>
         </section>
       ))}
-      <aside class="source-note" aria-label="Source">
-        <p>
-          Dates follow the{" "}
-          <a href="https://www.swordart-onlineusa.com/chronology/">
-            official Sword Art Online chronology
-          </a>
-          . Times are Japan Standard Time.
-        </p>
-      </aside>
+      <p class="source-note">
+        Dates follow the{" "}
+        <a href="https://www.swordart-onlineusa.com/chronology/">
+          official chronology
+        </a>
+        . Times are Japan Standard Time.
+      </p>
     </div>
   </div>
 </Base>
 
 <style>
   .chronicle {
-    background: var(--bg);
     color: var(--ink);
-  }
-  .chronicle p,
-  .chronicle figure,
-  .chronicle ol,
-  .chronicle h1,
-  .chronicle h2,
-  .chronicle h3 {
-    margin: 0;
+    background: var(--bg);
   }
   .chronicle-cover {
-    isolation: isolate;
-    display: grid;
     position: relative;
-    align-items: center;
-    min-height: clamp(490px, 47vw, 725px);
-    padding: 72px var(--gutter) 60px;
-    border-bottom: 1px solid var(--line);
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(450px, 69svh, 830px);
+    background: #151d2a;
     overflow: hidden;
   }
-  .cover-image {
-    position: absolute;
-    z-index: -1;
-    inset: 0 0 0 23%;
-  }
+  .cover-image,
+  .cover-image::after,
   .cover-image img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
+  }
+  .cover-image {
+    z-index: -1;
+  }
+  .cover-image img {
     object-fit: cover;
-    object-position: 58% 50%;
+    object-position: 50% 48%;
   }
   .cover-image::after {
     content: "";
-    position: absolute;
-    inset: -1px;
     background:
       linear-gradient(
-        90deg,
+        0deg,
         var(--bg) 0%,
-        rgb(19 19 17 / 91%) 5%,
-        rgb(19 19 17 / 56%) 28%,
-        transparent 55%
+        rgb(10 16 24 / 72%) 12%,
+        transparent 57%,
+        rgb(9 14 24 / 45%)
       ),
-      linear-gradient(0deg, rgb(12 11 9 / 74%), transparent 30%);
+      linear-gradient(90deg, rgb(12 18 30 / 31%), transparent 55%);
   }
-  .cover-copy {
-    max-width: 56rem;
-  }
-  .date-range,
-  .plate-caption,
-  .year-nav,
-  .date-entry time,
-  .episode {
-    font: 400 0.75rem/1.4 var(--mono);
-    letter-spacing: 0.065em;
-    text-transform: uppercase;
-  }
-  .date-range {
+  .cover-base {
+    width: 100%;
+    max-width: 1920px;
+    margin-inline: auto;
+    padding: 100px var(--gutter) clamp(29px, 4vw, 62px);
     display: flex;
-    gap: 0.7rem;
-    align-items: center;
-    color: var(--gold);
-  }
-  .date-range > span[aria-hidden] {
-    width: 36px;
-    height: 1px;
-    background: currentColor;
-    opacity: 0.7;
-  }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 30px;
   }
   .chronicle h1,
   .chronicle h2,
   .chronicle h3 {
-    font-family: var(--serif);
     font-weight: 400;
+    font-family: var(--display);
+    margin: 0;
   }
   .chronicle h1 {
-    margin: 0.23em 0 0.19em;
-    font-size: clamp(5rem, 8.7vw, 10rem);
-    letter-spacing: -0.052em;
-    line-height: 0.88;
-  }
-  .chronicle h1 em {
-    font-weight: 400;
-  }
-  .lead {
-    max-width: 31ch;
-    font: 400 clamp(1.05rem, 1.32vw, 1.3rem)/1.5 var(--sans);
-  }
-  .plate-caption {
-    position: absolute;
-    right: var(--gutter);
-    bottom: 24px;
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    color: #fff8ea;
-  }
-  .plate-caption i {
-    display: inline-block;
-    width: 20px;
-    height: 1px;
-    background-color: currentColor;
-  }
-  .record {
-    max-width: 1600px;
-    margin-inline: auto;
-    padding-inline: var(--gutter);
+    color: #f5f1e8;
+    font-size: clamp(69px, 9.25vw, 170px);
+    line-height: 0.94;
+    letter-spacing: -0.055em;
   }
   .year-nav {
-    min-height: 80px;
     display: flex;
+    gap: clamp(12px, 1.6vw, 30px);
+    padding-bottom: 3px;
+  }
+  .year-nav a {
+    display: grid;
+    position: relative;
+    min-height: 42px;
     align-items: center;
-    gap: clamp(1rem, 3vw, 3.5rem);
-    border-bottom: 1px solid var(--line);
+    color: #eef0f1;
+    font: 400 15px/1 var(--sans);
+    font-variant-numeric: tabular-nums;
   }
-  .year-nav > span {
-    color: var(--muted);
+  .year-nav a::after {
+    content: "";
+    position: absolute;
+    bottom: 7px;
+    inset-inline: 0;
+    height: 1px;
+    background: currentColor;
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 0.25s var(--ease);
   }
-  .year-nav a,
-  .episode {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    gap: 0.5rem;
-    text-decoration: none;
-    color: var(--ink);
-  }
-  .year-nav a span,
-  .episode span {
-    color: var(--gold);
-    transition: transform 180ms ease-out;
-  }
-  .year-nav a:hover span {
-    transform: translateY(3px);
-  }
-  .episode:hover span {
-    transform: translate(2px, -2px);
+  .year-nav a:hover::after {
+    scale: 1;
   }
   .chronicle a:active,
   .chronicle summary:active {
-    opacity: 0.75;
+    opacity: 0.7;
   }
-  .chronicle :is(a, summary):focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: 4px;
+  .record {
+    max-width: 1670px;
+    margin-inline: auto;
+    padding: 0 var(--gutter);
   }
   .year-group {
     display: grid;
-    grid-template-columns: minmax(165px, 0.72fr) 2fr;
-    gap: clamp(2rem, 7vw, 7.25rem);
-    align-items: start;
-    padding-block: clamp(3.4rem, 6vw, 6.8rem);
-    border-bottom: 1px solid var(--line);
-    scroll-margin-top: 4rem;
+    grid-template-columns: minmax(155px, 0.6fr) minmax(0, 1.8fr);
+    column-gap: clamp(35px, 9vw, 150px);
+    border-top: 1px solid var(--line);
+    padding: clamp(43px, 7vw, 118px) 0;
+    scroll-margin-top: 55px;
   }
   .year-group h2 {
     position: sticky;
-    top: 6rem;
-    color: var(--gold);
-    font-size: clamp(4.5rem, 8vw, 9rem);
-    letter-spacing: -0.065em;
-    line-height: 0.81;
+    align-self: start;
+    top: 80px;
+    color: var(--muted);
+    font-size: clamp(43px, 5.9vw, 96px);
+    line-height: 0.94;
+    letter-spacing: -0.055em;
+    font-variant-numeric: lining-nums;
   }
   .date-list {
     list-style: none;
     padding: 0;
+    margin: 0;
   }
   .date-entry {
     display: grid;
-    grid-template-columns: 68px minmax(0, 1fr) auto;
-    align-items: start;
-    gap: clamp(0.8rem, 2.2vw, 2.2rem);
-    padding-block: 2rem;
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: clamp(20px, 3.7vw, 75px);
+    align-items: baseline;
+    padding: 32px 0;
     border-top: 1px solid var(--line);
   }
   .date-entry:first-child {
@@ -381,178 +322,143 @@ const years: { year: number; entries: Entry[] }[] = [
     padding-bottom: 0;
   }
   .date-entry time {
+    font: 500 14px/1.3 var(--sans);
+    font-variant-numeric: tabular-nums;
     color: var(--muted);
-    padding-top: 0.75rem;
     white-space: nowrap;
   }
-  .date-entry h3 {
-    font-size: clamp(2rem, 3.1vw, 3.4rem);
-    letter-spacing: -0.043em;
-    line-height: 1.02;
+  .event h3 {
+    font-size: clamp(26px, 2.75vw, 49px);
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+    max-width: 25ch;
   }
   .event > p,
-  details p,
-  .source-note p {
-    max-width: 50ch;
-    margin-top: 0.75rem;
+  .event details p,
+  .source-note {
+    margin: 14px 0 0;
+    max-width: 56ch;
     color: var(--muted);
-    font: 400 1.0625rem/1.55 var(--sans);
+    font: 400 clamp(16px, 1.14vw, 19px)/1.58 var(--sans);
   }
+  .event details {
+    margin-top: 9px;
+  }
+  .event summary,
   .episode {
-    white-space: nowrap;
-  }
-  details {
-    margin-top: 0.4rem;
-  }
-  details summary {
-    width: fit-content;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    gap: 0.65rem;
-    font: 500 0.92rem/1.4 var(--sans);
-    color: var(--gold);
+    gap: 8px;
     cursor: pointer;
+    min-height: 34px;
     list-style: none;
+    font: 500 14px/1.35 var(--sans);
   }
-  details summary::-webkit-details-marker {
-    display: none;
-  }
-  .reveal-mark {
-    position: relative;
-    width: 12px;
-    height: 12px;
-  }
-  .reveal-mark::before,
-  .reveal-mark::after {
-    content: "";
-    position: absolute;
-    left: 1px;
-    top: 5px;
-    width: 10px;
-    height: 1px;
-    background: currentColor;
-  }
-  .reveal-mark::after {
-    transform: rotate(90deg);
-    transition: transform 180ms ease-out;
-  }
-  details[open] .reveal-mark::after {
-    transform: rotate(0deg);
-  }
-  summary:hover {
+  .event summary:hover,
+  .episode:hover {
     text-decoration: underline;
     text-underline-offset: 4px;
   }
-  details p {
-    margin-top: 0;
-    padding-left: 1rem;
-    border-left: 1px solid var(--gold);
+  .event summary::-webkit-details-marker {
+    display: none;
+  }
+  .event summary span {
+    font-size: 18px;
+    display: inline-block;
+    transition: rotate 0.2s;
+  }
+  .event details[open] summary span {
+    rotate: 45deg;
+  }
+  .event details p {
+    margin-top: 4px;
+    padding-left: 13px;
+    border-left: 1px solid var(--line);
+  }
+  .episode {
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .episode span {
+    transition: translate 0.22s var(--ease);
+  }
+  .episode:hover span {
+    translate: 2px -2px;
+  }
+  .cabin-still {
+    display: block;
+    margin: 25px 0 7px;
+    max-width: 610px;
+    overflow: hidden;
+  }
+  .cabin-still img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2.6;
+    object-fit: cover;
+    object-position: 50% 60%;
+    transition: scale 0.6s var(--ease);
+  }
+  .cabin-still:hover img {
+    scale: 1.025;
   }
   .source-note {
-    padding-block: 1.7rem 3.5rem;
-  }
-  .source-note p {
-    max-width: 72ch;
-    font-size: 0.95rem;
+    max-width: none;
+    padding: 20px 0 32px;
+    margin: 0;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
   }
   .source-note a {
-    display: inline-block;
-    min-height: 26px;
     color: var(--ink);
+    display: inline-block;
+    min-height: 25px;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .source-note a:hover {
-    color: var(--gold);
-  }
-  @media (max-width: 820px) {
-    .year-group {
-      grid-template-columns: minmax(110px, 0.42fr) 2fr;
-      gap: 1.8rem;
-    }
-    .date-entry {
-      grid-template-columns: 1fr auto;
-      row-gap: 0.25rem;
-    }
-    .date-entry time {
-      padding-top: 0.6rem;
-    }
-    .event {
-      grid-column: 1 / -1;
-      grid-row: 2;
-    }
-    .episode {
-      grid-column: 2;
-      grid-row: 1;
-      min-height: 32px;
-    }
-  }
-  @media (max-width: 600px) {
+  @media (max-width: 720px) {
     .chronicle-cover {
-      min-height: 575px;
-      align-items: end;
-      padding-top: 260px;
-      padding-bottom: 52px;
-    }
-    .cover-image {
-      inset: 0 0 14%;
+      min-height: clamp(380px, 60svh, 575px);
     }
     .cover-image img {
-      object-position: 62% top;
+      object-position: 60% center;
     }
-    .cover-image::after {
-      background: linear-gradient(
-        0deg,
-        var(--bg) 0%,
-        rgb(19 19 17 / 97%) 15%,
-        rgb(19 19 17 / 80%) 30%,
-        rgb(19 19 17 / 30%) 53%,
-        transparent 71%
-      );
+    .cover-base {
+      display: block;
+      padding-bottom: 10px;
     }
     .chronicle h1 {
-      font-size: clamp(4.7rem, 18vw, 6.3rem);
-    }
-    .plate-caption {
-      left: var(--gutter);
-      right: auto;
-      bottom: 15px;
-      font-size: 0.7rem;
-      color: var(--muted);
+      font-size: clamp(56px, 12.6vw, 83px);
     }
     .year-nav {
-      gap: 0.8rem;
-      justify-content: space-between;
-      min-height: 62px;
-      letter-spacing: 0.01em;
-    }
-    .year-nav a {
-      gap: 0.25rem;
+      gap: 23px;
+      margin-top: 14px;
     }
     .year-group {
       grid-template-columns: 1fr;
-      gap: 1.7rem;
-      padding-block: 2.8rem;
+      row-gap: 28px;
+      padding: 36px 0 46px;
     }
     .year-group h2 {
       position: static;
-      font-size: 4.2rem;
+      font-size: 44px;
     }
     .date-entry {
-      padding-block: 1.3rem 1.6rem;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 16px;
+      padding-block: 24px;
     }
-    .date-entry h3 {
-      font-size: 2.45rem;
+    .date-entry time {
+      font-size: 13px;
     }
-    .source-note {
-      padding-bottom: 2.2rem;
+    .event h3 {
+      font-size: clamp(24px, 6.2vw, 36px);
     }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::after {
-      transition: none !important;
+    .event > p {
+      margin-top: 10px;
+    }
+    .cabin-still img {
+      aspect-ratio: 1.75;
     }
   }
 </style>

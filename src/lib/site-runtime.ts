@@ -1,5 +1,5 @@
 const menu = document.querySelector<HTMLButtonElement>(".menu-toggle");
-const header = document.querySelector<HTMLElement>(".masthead");
+const room = document.querySelector<HTMLDialogElement>(".menu-room");
 document.addEventListener("click", (event) => {
   if (
     event.defaultPrevented ||
@@ -24,35 +24,31 @@ document.addEventListener("click", (event) => {
   document.body.classList.add("leaving");
   window.setTimeout(() => location.assign(link.href), 125);
 });
-window.addEventListener("pageshow", () =>
-  document.body.classList.remove("leaving"),
-);
-function setMenu(open: boolean) {
-  header?.classList.toggle("menu-open", open);
-  menu?.setAttribute("aria-expanded", String(open));
-  menu?.setAttribute(
-    "aria-label",
-    open ? "Close navigation" : "Open navigation",
-  );
-}
-menu?.addEventListener("click", (event) => {
-  const open = menu.getAttribute("aria-expanded") !== "true";
-  setMenu(open);
-  if (open && event.detail === 0) {
-    header?.querySelector<HTMLAnchorElement>(".primary-nav a")?.focus();
-  }
+window.addEventListener("pageshow", () => {
+  document.body.classList.remove("leaving");
+  if (room?.open) room.close();
 });
-document.addEventListener("keydown", (event) => {
-  if (
-    event.key === "Escape" &&
-    menu?.getAttribute("aria-expanded") === "true"
-  ) {
-    setMenu(false);
-    menu.focus();
-  }
+menu?.addEventListener("click", () => {
+  if (!room || room.open) return;
+  room.showModal();
+  menu.setAttribute("aria-expanded", "true");
+  document.body.classList.add("menu-open");
+  room.querySelector<HTMLButtonElement>(".menu-close")?.focus();
+  document.dispatchEvent(new Event("aincrad:menu"));
 });
-document.addEventListener("click", (event) => {
-  if (!header?.contains(event.target as Node)) setMenu(false);
+room
+  ?.querySelector(".menu-close")
+  ?.addEventListener("click", () => room.close());
+room?.querySelector(".primary-nav")?.addEventListener("click", (event) => {
+  const link = (event.target as Element).closest("a");
+  if (link?.pathname === location.pathname && link.search === location.search)
+    room.close();
+});
+room?.addEventListener("close", () => {
+  menu?.setAttribute("aria-expanded", "false");
+  document.body.classList.remove("menu-open");
+  menu?.focus({ preventScroll: true });
+  document.dispatchEvent(new Event("aincrad:menu"));
 });
 
 // An original wind bed with a quiet open fifth. Audio starts on a deliberate gesture.
@@ -99,7 +95,7 @@ function updateSound(enabled: boolean) {
       ? "Sound on. Mute ambient sound"
       : "Sound off. Enable ambient sound",
   );
-  if (sound) sound.querySelector("b")!.textContent = enabled ? "ON" : "OFF";
+  if (sound) sound.querySelector("b")!.textContent = enabled ? "on" : "off";
 }
 sound?.addEventListener("click", async () => {
   if (changing) return;

@@ -44,10 +44,6 @@ function render(floor: number) {
     if (sectionKey) sectionKey.hidden = !cutaway;
     if (record.hidden) record.querySelector("details")?.removeAttribute("open");
   });
-  const mode = cutaway ? "Cutaway" : "Exterior";
-  document.querySelector("[data-studio-label]")!.textContent = floor
-    ? "Floor " + String(floor).padStart(2, "0") + (cutaway ? " · cutaway" : "")
-    : mode + " study";
 }
 function move(floor: number, push: boolean) {
   if (push && floor !== readFloor())
@@ -71,12 +67,7 @@ function updateState(state: string) {
   stillView = state !== "ready";
   updatePoster();
   toolbar.hidden = state !== "ready";
-  hint.textContent =
-    state === "ready"
-      ? "Drag to orbit"
-      : state === "reduced-motion"
-        ? "Still view · reduced motion"
-        : "Still view";
+  hint.textContent = state === "ready" ? "Drag to rotate" : "Still view";
 }
 mount.addEventListener("aincrad:viewer-state", (event) =>
   updateState((event as CustomEvent).detail.state),

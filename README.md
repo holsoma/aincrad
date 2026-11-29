@@ -2,7 +2,7 @@
 
 ![Aincrad suspended over a sea of clouds at sunset](public/art/social-cover.jpg)
 
-An unofficial Sword Art Online tribute. An illustrated cover leads to a three-dimensional model of the floating castle, six floor records and an episode chronology.
+An unofficial Sword Art Online tribute. Three evening scenes lead into a three-dimensional model of the floating castle, six floor records and an episode chronology.
 
 ## Run
 
@@ -25,7 +25,7 @@ Astro writes the static site to `dist/`. To host it, set `SITE_URL` to the chose
 
 ## Explore
 
-- Use the scene controls on the cover to switch between the exterior, the Town of Beginnings and the lakeside cabin.
+- Choose a thumbnail on the cover to visit the exterior, the Town of Beginnings or the lakeside cabin. Follow the entry link to inspect that location in the model. The two interior scenes can be bookmarked at `/#town` and `/#cabin`.
 - Open the floor atlas and drag to orbit the castle. Scroll or pinch to zoom. With the model focused, use the arrow keys to orbit, plus and minus to zoom and Home to reset.
 - Select **Cutaway** to open the shell and see the hundred floor plates. Selecting a recorded floor highlights its elevation in the section.
 - Select a floor to highlight its elevation. Floor selections can be bookmarked, including `/atlas/?floor=22`.

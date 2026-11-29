@@ -1,11 +1,9 @@
 ---
 import Icon from "../components/Icon.astro";
+import BladeMark from "../components/BladeMark.astro";
 import "../styles/global.css";
-import "@fontsource/instrument-serif/latin-400.css";
-import "@fontsource/instrument-serif/latin-400-italic.css";
-import "@fontsource/barlow/latin-400.css";
-import "@fontsource/barlow/latin-500.css";
-import "@fontsource/barlow/latin-600.css";
+import "@fontsource/fahkwang/latin-400.css";
+import "@fontsource/hedvig-letters-sans/latin-400.css";
 interface Props {
   title: string;
   description: string;
@@ -21,7 +19,7 @@ const {
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
 const socialImage = Astro.site ? new URL(image, Astro.site).href : image;
 const nav = [
-  { path: "/", name: "Overview", id: "overview" },
+  { path: "/", name: "Aincrad", id: "overview" },
   { path: "/atlas/", name: "Floor atlas", id: "atlas" },
   { path: "/chronicle/", name: "Chronicle", id: "chronicle" },
 ];
@@ -32,7 +30,7 @@ const nav = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#131311" />
+    <meta name="theme-color" content="#111722" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
@@ -51,33 +49,21 @@ const nav = [
         description,
         inLanguage: "en-GB",
         url: canonical,
-        isPartOf: { "@type": "WebSite", name: "Aincrad Archive" },
+        isPartOf: { "@type": "WebSite", name: "Aincrad" },
       })}
     ></script>
     <slot name="head" />
   </head>
-  <body>
+  <body data-section={section}>
     <a href="#main" class="skip">
       Skip to content
     </a>
     <div class="route-veil" aria-hidden="true"></div>
     <header class="masthead">
-      <a class="brand" href="/" aria-label="Aincrad Archive home">
-        <Icon name="mark" size={33} />
-        <span>
-          AINCRAD <b>ARCHIVE</b>
-        </span>
+      <a class="brand" href="/" aria-label="Sword Art Online, Aincrad home">
+        <BladeMark />
+        <span>Sword Art Online</span>
       </a>
-      <nav class="primary-nav" aria-label="Main navigation" id="primary-nav">
-        {nav.map((item) => (
-          <a
-            href={item.path}
-            aria-current={item.id === section ? "page" : undefined}
-          >
-            {item.name}
-          </a>
-        ))}
-      </nav>
       <div class="header-actions">
         <button
           class="sound-toggle"
@@ -94,39 +80,81 @@ const nav = [
             <i></i>
           </i>
           <span>
-            SOUND <b>OFF</b>
+            Sound <b>off</b>
           </span>
         </button>
         <button
           class="menu-toggle"
           type="button"
-          aria-label="Open navigation"
+          aria-label="Menu"
+          aria-haspopup="dialog"
           aria-controls="primary-nav"
           aria-expanded="false"
         >
-          <Icon name="menu" />
-          <Icon name="cross" />
+          Menu <i class="menu-lines" aria-hidden="true"></i>
         </button>
       </div>
+      <noscript>
+        <nav class="basic-nav" aria-label="Main navigation">
+          {nav.map((item) => (
+            <a href={item.path}>{item.name}</a>
+          ))}
+        </nav>
+        <style>
+          .header-actions {
+            display: none;
+          }
+        </style>
+      </noscript>
     </header>
+    <dialog id="primary-nav" class="menu-room" aria-label="Menu">
+      <div class="menu-shell">
+        <div class="menu-top">
+          <a class="brand" href="/">
+            <BladeMark />
+            <span>Sword Art Online</span>
+          </a>
+          <button type="button" class="menu-close">
+            Close <Icon name="cross" size={16} />
+          </button>
+        </div>
+        <nav class="primary-nav" aria-label="Main navigation">
+          {nav.map((item) => (
+            <a
+              href={item.path}
+              aria-current={item.id === section ? "page" : undefined}
+            >
+              <span>{item.name}</span>
+              <Icon name="forward" size={26} />
+            </a>
+          ))}
+        </nav>
+        <div class="menu-colophon">
+          <span>An unofficial Sword Art Online tribute.</span>
+          <a href="https://www.swordart-onlineusa.com/chronology/">
+            Official chronology <Icon name="up-right" size={12} />
+          </a>
+        </div>
+      </div>
+    </dialog>
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <footer class="footer">
-      <a class="brand" href="/">
-        <Icon name="mark" size={25} />
-        <span>
-          AINCRAD <b>ARCHIVE</b>
-        </span>
-      </a>
-      <p>An unofficial tribute to Sword Art Online by Reki Kawahara.</p>
-      <a
-        class="footer-source"
-        href="https://www.swordart-onlineusa.com/chronology/"
-      >
-        Official chronology <Icon name="up-right" size={13} />
-      </a>
-    </footer>
+    {section !== "overview" && (
+      <footer class="footer">
+        <a class="brand" href="/">
+          <BladeMark />
+          <span>Aincrad</span>
+        </a>
+        <p>An unofficial tribute to Sword Art Online by Reki Kawahara.</p>
+        <a
+          class="footer-source"
+          href="https://www.swordart-onlineusa.com/chronology/"
+        >
+          Official chronology <Icon name="up-right" size={13} />
+        </a>
+      </footer>
+    )}
     <script>
       import "../lib/site-runtime";
     </script>
