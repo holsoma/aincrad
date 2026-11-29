@@ -7,6 +7,10 @@ interface Props {
     | "down"
     | "left"
     | "right"
+    | "up"
+    | "turn-left"
+    | "turn-right"
+    | "expand"
     | "forward"
     | "cross"
     | "menu"
@@ -27,6 +31,10 @@ const paths = {
   down: "M12 3v17m-6-6 6 6 6-6",
   left: "m14.5 5-7 7 7 7",
   right: "m9.5 5 7 7-7 7",
+  up: "M12 19V5m-6 6 6-6 6 6",
+  "turn-left": "M20 19v-3a7 7 0 0 0-7-7H4m5-5L4 9l5 5",
+  "turn-right": "M4 19v-3a7 7 0 0 1 7-7h9m-5-5 5 5-5 5",
+  expand: "M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5",
   forward: "M3 12h17m-7-7 7 7-7 7",
   cross: "m5 5 14 14M19 5 5 19",
   menu: "M3 8h18M3 16h18",

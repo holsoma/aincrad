@@ -1,11 +1,21 @@
 import { floors, floorURL, type FloorRecord } from "../data/site";
 import type { AincradViewer } from "./viewer";
+import type { RaidChamber, WalkDirection } from "./raid-chamber";
 
 const atlas = document.querySelector<HTMLElement>(".atlas")!;
 const mount = atlas.querySelector<HTMLElement>(".model-mount")!;
 const poster = mount.querySelector<HTMLImageElement>(".model-poster")!;
 const exteriorAlt = poster.alt;
 const display = atlas.querySelector<HTMLElement>(".scene-display")!;
+const studio = atlas.querySelector<HTMLElement>(".studio")!;
+const chamberMount = studio.querySelector<HTMLElement>(".chamber-mount")!;
+const chamberTools = studio.querySelector<HTMLElement>("[data-chamber-tools]")!;
+const expand = studio.querySelector<HTMLButtonElement>(
+  "[data-chamber-expand]",
+)!;
+const reducedEntry = atlas.querySelector<HTMLButtonElement>(
+  "[data-enter-reduced]",
+)!;
 const recordWrap = atlas.querySelector<HTMLElement>(".record-wrap")!;
 const records = [...recordWrap.querySelectorAll<HTMLElement>("[data-record]")];
 const links = [...atlas.querySelectorAll<HTMLAnchorElement>("[data-floor]")];
@@ -54,6 +64,13 @@ let viewerState = "idle";
 let activePicture: HTMLPictureElement | undefined;
 let pendingPicture: HTMLPictureElement | undefined;
 let dissolve: Animation | undefined;
+let chamber: RaidChamber | undefined;
+let chamberUnavailable = false;
+let reducedEntryChosen = false;
+
+function isBossChamber(state: Selection) {
+  return state.number === 1 && !state.asuna && !state.model;
+}
 
 function syncRecord() {
   const key = !current.number && cutaway ? "section" : String(current.number);
@@ -95,7 +112,11 @@ function syncSelection() {
       floorIndex[index + Number(button.dataset.step)] === undefined;
   }
   surface.hidden = !current.floor;
-  surfaceText.textContent = current.model ? "Enter scene" : "Locate on castle";
+  surfaceText.textContent = current.model
+    ? current.number === 1 && !current.asuna
+      ? "Enter chamber"
+      : "Enter scene"
+    : "Locate on castle";
   syncRecord();
 }
 
@@ -116,15 +137,39 @@ function updateModelTools() {
     : exteriorAlt;
 }
 
-function showSurface(mode: "model" | "scene", entering = false) {
+function showSurface(mode: "model" | "scene" | "chamber", entering = false) {
   const model = mode === "model";
+  const inside = mode === "chamber";
+  const leavingChamber = atlas.dataset.mode === "chamber" && !inside;
+  if (!inside) {
+    chamber?.stop();
+    if (document.fullscreenElement === studio)
+      void document.exitFullscreen().catch(() => {});
+  }
   atlas.dataset.mode = mode;
+  if (leavingChamber)
+    document.dispatchEvent(
+      new CustomEvent("aincrad:threshold", {
+        detail: { inside: false, opening: false },
+      }),
+    );
   atlas.toggleAttribute("data-entering", entering);
   mount.inert = !model || entering;
   mount.setAttribute("aria-hidden", String(!model || entering));
   footer.hidden = !model || entering;
   footer.inert = footer.hidden;
-  display.setAttribute("aria-hidden", String(model));
+  display.setAttribute("aria-hidden", String(mode !== "scene"));
+  chamberMount.inert = !inside || entering;
+  chamberMount.setAttribute("aria-hidden", String(!inside || entering));
+  chamberTools.hidden = !inside || entering;
+  reducedEntry.hidden = !(
+    mode === "scene" &&
+    !entering &&
+    isBossChamber(current) &&
+    motion.matches &&
+    !chamberUnavailable
+  );
+  studio.setAttribute("aria-busy", String(entering));
   viewer?.setPresented(model);
   updateModelTools();
 }
@@ -150,11 +195,12 @@ async function getViewer(token: number) {
   }
 }
 
-async function showModel(state: Selection, token: number) {
+async function showModel(state: Selection, token: number, emerging: boolean) {
   showSurface("model");
   const model = await getViewer(token);
   if (token !== revision || !model) return;
-  if (state.number) model.setFloor(state.number);
+  if (emerging) model.returnFromChamber();
+  else if (state.number) model.setFloor(state.number);
   else model.reset();
 }
 
@@ -201,10 +247,78 @@ function revealPicture(picture: HTMLPictureElement, animate: boolean) {
   } else previous?.remove();
 }
 
-async function flyToFloor(number: number, token: number) {
+async function flyToFloor(number: number, token: number, throughShell = false) {
   const model = await getViewer(token);
   if (token === revision && model?.available && !motion.matches)
-    await model.flyToFloor(number);
+    await model.flyToFloor(number, throughShell);
+}
+
+async function prepareChamber(token: number) {
+  if (chamber) return chamber;
+  const { mountRaidChamber } = await import("./raid-chamber");
+  if (token !== revision) return;
+  chamber =
+    mountRaidChamber(
+      chamberMount,
+      () => {
+        chamberUnavailable = true;
+        if (isBossChamber(current)) navigate(current, "replace");
+      },
+      () => {
+        if (isBossChamber(current)) {
+          navigate(selection(1, false, true), "push");
+          surface.focus({ preventScroll: true });
+        }
+      },
+    ) ?? undefined;
+  return chamber;
+}
+
+async function showChamber(
+  state: Selection,
+  token: number,
+  fly: boolean,
+  animate: boolean,
+) {
+  const selectionFocus = document.activeElement;
+  showSurface(fly || atlas.dataset.mode === "model" ? "model" : "scene", true);
+  status.textContent = "Entering Illfang’s chamber.";
+  try {
+    const [room] = await Promise.all([
+      prepareChamber(token),
+      fly ? flyToFloor(1, token, true) : Promise.resolve(),
+    ]);
+    if (token !== revision) return;
+    if (!room) throw new Error("3D chamber unavailable");
+    showSurface("chamber", true);
+    const opening = animate && !motion.matches;
+    document.dispatchEvent(
+      new CustomEvent("aincrad:threshold", {
+        detail: { inside: true, opening },
+      }),
+    );
+    await room.enter(opening);
+    if (token !== revision) return;
+    showSurface("chamber");
+    const canvas = chamberMount.querySelector("canvas");
+    canvas?.setAttribute("aria-describedby", "chamber-hint");
+    if (
+      (document.activeElement === selectionFocus ||
+        (selectionFocus === reducedEntry &&
+          document.activeElement === document.body)) &&
+      (selectionFocus === document.body || atlas.contains(selectionFocus))
+    ) {
+      canvas?.focus({ preventScroll: true });
+    }
+    status.textContent =
+      "Inside Illfang’s chamber. Walk with the arrow keys or WASD. Drag to look or use Q and E to turn.";
+  } catch {
+    if (token !== revision) return;
+    chamberUnavailable = true;
+    chamber?.destroy();
+    chamber = undefined;
+    await showScene(state, token, false, false);
+  }
 }
 
 async function showScene(
@@ -229,7 +343,12 @@ async function showScene(
     if (token !== revision) return;
     showSurface("scene");
     revealPicture(picture, animate);
-    status.textContent = "Floor " + floor.number + ". " + scene.title + ".";
+    if (isBossChamber(state) && chamberUnavailable) {
+      status.classList.remove("sr-only");
+      status.textContent =
+        "3D is unavailable. Showing the chamber illustration.";
+    } else
+      status.textContent = "Floor " + floor.number + ". " + scene.title + ".";
   } catch {
     if (token !== revision) return;
     navigate(selection(floor.number, state.asuna, true), "replace");
@@ -260,7 +379,23 @@ function navigate(next: Selection, change: Change) {
   status.classList.add("sr-only");
   status.textContent = "";
   syncSelection();
-  if (next.model) void showModel(next, token);
+  if (next.model)
+    void showModel(
+      next,
+      token,
+      animate && next.number === 1 && atlas.dataset.mode === "chamber",
+    );
+  else if (
+    isBossChamber(next) &&
+    !chamberUnavailable &&
+    (!motion.matches || reducedEntryChosen)
+  )
+    void showChamber(
+      next,
+      token,
+      fly,
+      animate || (change === "start" && !motion.matches),
+    );
   else void showScene(next, token, fly, animate);
 }
 
@@ -307,7 +442,73 @@ surface.addEventListener("click", () => {
 });
 window.addEventListener("popstate", () => navigate(readSelection(), "pop"));
 motion.addEventListener("change", () => {
-  if (current.model || motion.matches) navigate(current, "pop");
+  reducedEntryChosen = false;
+  if (current.model || isBossChamber(current) || motion.matches)
+    navigate(current, "pop");
+});
+
+reducedEntry.addEventListener("click", () => {
+  reducedEntryChosen = true;
+  navigate(current, "pop");
+});
+for (const button of chamberTools.querySelectorAll<HTMLButtonElement>(
+  "[data-walk]",
+)) {
+  const direction = button.dataset.walk as WalkDirection;
+  button.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    chamberMount.querySelector("canvas")?.focus({ preventScroll: true });
+    button.setPointerCapture(event.pointerId);
+    chamber?.move(direction, true);
+  });
+  const release = () => chamber?.move(direction, false);
+  button.addEventListener("pointerup", release);
+  button.addEventListener("pointercancel", release);
+  button.addEventListener("lostpointercapture", release);
+  button.addEventListener("click", (event) => {
+    if (event.detail === 0) {
+      chamber?.move(direction, true);
+      release();
+    }
+  });
+}
+for (const button of chamberTools.querySelectorAll<HTMLButtonElement>(
+  "[data-turn]",
+)) {
+  button.addEventListener("click", () =>
+    chamber?.turn(button.dataset.turn === "1" ? 1 : -1),
+  );
+}
+chamberTools
+  .querySelector("[data-chamber-reset]")!
+  .addEventListener("click", () => chamber?.reset());
+expand.hidden = !document.fullscreenEnabled;
+expand.addEventListener("click", () => {
+  const change =
+    document.fullscreenElement === studio
+      ? document.exitFullscreen()
+      : studio.requestFullscreen();
+  void change.catch(() => {
+    expand.hidden = true;
+  });
+});
+document.addEventListener("fullscreenchange", () => {
+  const expanded = document.fullscreenElement === studio;
+  const label = expanded ? "Exit full screen" : "Expand chamber";
+  expand.setAttribute("aria-pressed", String(expanded));
+  expand.setAttribute("aria-label", label);
+  expand.title = label;
+});
+window.addEventListener("pagehide", () => {
+  ++revision;
+  chamber?.destroy();
+  chamber = undefined;
+  viewer?.destroy();
+  viewer = undefined;
+});
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) navigate(readSelection(), "pop");
 });
 
 mount.addEventListener("aincrad:viewer-state", (event) => {

@@ -6,7 +6,8 @@ import { createAincrad, floorHeight, floorRadius } from "./aincrad-model";
 export interface AincradViewer {
   readonly available: boolean;
   setFloor(floor: number | null): void;
-  flyToFloor(floor: number): Promise<void>;
+  flyToFloor(floor: number, throughShell?: boolean): Promise<void>;
+  returnFromChamber(): void;
   setPresented(visible: boolean): void;
   zoom(direction: 1 | -1): void;
   setRotating(enabled: boolean): void;
@@ -147,6 +148,7 @@ function startRenderer(
     y: number,
     entering = false,
     arrived?: () => void,
+    throughShell = false,
   ) {
     moving?.kill();
     const current = new THREE.Spherical().setFromVector3(
@@ -170,8 +172,8 @@ function startRenderer(
       theta: current.theta + shortest,
       y,
       zoom: entering ? 1.5 : cutaway ? 2.1 : 1,
-      duration: entering ? 0.85 : 0.78,
-      ease: "power3.inOut",
+      duration: throughShell ? 1.3 : entering ? 0.85 : 0.78,
+      ease: throughShell ? "power2.inOut" : "power3.inOut",
       onUpdate: () => {
         if (camera.zoom !== view.zoom) {
           camera.zoom = view.zoom;
@@ -192,12 +194,13 @@ function startRenderer(
     floor: number | null,
     entering = false,
     arrived?: () => void,
+    throughShell = false,
   ) {
     zoomFactor = 1;
     currentFloor = floor;
     home = floor === null;
     model.markFloor(floor);
-    marker.visible = floor !== null && !cutaway;
+    marker.visible = floor !== null && !cutaway && !throughShell;
     if (floor !== null) {
       const r = floorRadius(floor) + 0.33;
       marker.scale.setScalar(r);
@@ -209,18 +212,25 @@ function startRenderer(
         ? initialAzimuth
         : controls.getAzimuthalAngle();
     travel(
-      entering && floor !== null
-        ? Math.max(controls.minDistance + 0.4, floorRadius(floor) + 3)
-        : distanceFor(floor),
-      cutaway
-        ? Math.PI / 2 - 0.025
-        : floor === null
-          ? initialPolar
-          : Math.PI / 2 - 0.11,
+      throughShell && floor !== null
+        ? floorRadius(floor) + 0.17
+        : entering && floor !== null
+          ? Math.max(controls.minDistance + 0.4, floorRadius(floor) + 3)
+          : distanceFor(floor),
+      throughShell
+        ? Math.PI / 2
+        : cutaway
+          ? Math.PI / 2 - 0.025
+          : floor === null
+            ? initialPolar
+            : Math.PI / 2 - 0.11,
       angle,
-      targetHeight(floor),
+      throughShell && floor !== null
+        ? floorHeight(floor) + 0.053
+        : targetHeight(floor),
       entering,
       arrived,
+      throughShell,
     );
   }
 
@@ -403,8 +413,21 @@ function startRenderer(
   gsap.ticker.add(tick);
   return {
     setFloor,
-    flyToFloor(floor) {
-      return new Promise<void>((resolve) => setFloor(floor, true, resolve));
+    returnFromChamber() {
+      camera.zoom = 1.5;
+      camera.updateProjectionMatrix();
+      pose(
+        floorRadius(1) + 0.17,
+        Math.PI / 2,
+        controls.getAzimuthalAngle(),
+        floorHeight(1) + 0.053,
+      );
+      setFloor(1);
+    },
+    flyToFloor(floor, throughShell) {
+      return new Promise<void>((resolve) =>
+        setFloor(floor, true, resolve, throughShell),
+      );
     },
     setPresented(enabled) {
       controls.enabled = enabled;
@@ -569,10 +592,15 @@ export function mountViewer(container: HTMLElement): AincradViewer {
     },
     setFloor,
     setCutaway,
-    flyToFloor(floor) {
+    returnFromChamber() {
+      setCutaway(false);
+      selected = 1;
+      active?.returnFromChamber();
+    },
+    flyToFloor(floor, throughShell) {
       setCutaway(false);
       selected = floor;
-      return active?.flyToFloor(floor) ?? Promise.resolve();
+      return active?.flyToFloor(floor, throughShell) ?? Promise.resolve();
     },
     setPresented(enabled) {
       if (enabled === presented) return;

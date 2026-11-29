@@ -73,7 +73,9 @@ function buildSound(ctx: AudioContext) {
   wind.loop = true;
   const filter = ctx.createBiquadFilter();
   filter.type = "lowpass";
-  filter.frequency.value = 680;
+  filter.frequency.value = document.querySelector('.atlas[data-mode="chamber"]')
+    ? 195
+    : 680;
   wind.connect(filter).connect(output);
   wind.start();
   [110, 164.81, 220.15].forEach((frequency, i) => {
@@ -83,6 +85,37 @@ function buildSound(ctx: AudioContext) {
     volume.gain.value = [0.048, 0.025, 0.012][i];
     tone.connect(volume).connect(output);
     tone.start();
+  });
+  document.addEventListener("aincrad:threshold", (event) => {
+    const { inside, opening } = (
+      event as CustomEvent<{ inside: boolean; opening: boolean }>
+    ).detail;
+    filter.frequency.setTargetAtTime(inside ? 195 : 680, ctx.currentTime, 0.32);
+    if (!opening || !playing || ctx.state !== "running") return;
+    // A short low scrape as the two leaves swing free of the threshold.
+    const scrape = ctx.createBufferSource();
+    const resonance = ctx.createBiquadFilter();
+    const envelope = ctx.createGain();
+    scrape.buffer = buffer;
+    scrape.playbackRate.value = 0.45;
+    resonance.type = "bandpass";
+    resonance.frequency.setValueAtTime(190, ctx.currentTime);
+    resonance.frequency.exponentialRampToValueAtTime(
+      82,
+      ctx.currentTime + 0.92,
+    );
+    resonance.Q.value = 2.2;
+    envelope.gain.setValueAtTime(0.001, ctx.currentTime);
+    envelope.gain.exponentialRampToValueAtTime(0.85, ctx.currentTime + 0.18);
+    envelope.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1);
+    scrape.connect(resonance).connect(envelope).connect(output);
+    scrape.start();
+    scrape.stop(ctx.currentTime + 1.03);
+    scrape.onended = () => {
+      scrape.disconnect();
+      resonance.disconnect();
+      envelope.disconnect();
+    };
   });
   return output;
 }

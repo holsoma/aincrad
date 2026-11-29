@@ -112,9 +112,149 @@
 .model-mount[data-viewer-state="ready"] .model-poster {
   display: none;
 }
-.atlas[data-mode="scene"] .model-mount {
+.atlas:not([data-mode="model"]) .model-mount {
   opacity: 0;
   pointer-events: none;
+}
+.chamber-mount {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background: #120e10;
+  transition:
+    opacity 0.26s ease,
+    visibility 0s 0.26s;
+}
+.atlas[data-mode="chamber"] .chamber-mount {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+.chamber-mount canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.chamber-mount canvas:active {
+  cursor: grabbing;
+}
+.chamber-mount canvas:focus-visible {
+  outline-offset: -3px;
+}
+.chamber-tools {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 5px 6px 5px 12px;
+  color: var(--room-dim);
+  background: #151b25;
+  border-bottom: 1px solid var(--room-line);
+}
+.chamber-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 16px;
+  font: 400 13px/1.3 var(--sans);
+}
+.touch-hint,
+.exit-hint {
+  display: none;
+}
+.studio:has(.chamber-mount[data-at-exit]) .chamber-hint > span {
+  display: none;
+}
+.studio:has(.chamber-mount[data-at-exit]) .chamber-hint .exit-hint {
+  display: inline;
+}
+.chamber-actions,
+.walk-pad {
+  display: flex;
+  gap: 2px;
+}
+.chamber-actions {
+  margin-left: auto;
+}
+.walk-pad button,
+.chamber-actions button {
+  display: grid;
+  place-items: center;
+  color: var(--room-ink);
+  width: 36px;
+  height: 38px;
+  border-radius: 3px;
+  touch-action: none;
+  user-select: none;
+  transition:
+    background 0.18s,
+    transform 0.18s;
+}
+.walk-pad button {
+  background: #252d37;
+}
+.walk-pad button:is(:hover, :focus-visible),
+.chamber-actions button:is(:hover, :focus-visible) {
+  background: #3b4149;
+}
+.walk-pad button:active,
+.chamber-actions button:active {
+  transform: scale(0.94);
+}
+.studio:fullscreen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #0c1018;
+}
+.studio:fullscreen .studio-viewport {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  aspect-ratio: auto;
+}
+.studio:fullscreen .chamber-tools {
+  padding-bottom: max(5px, env(safe-area-inset-bottom));
+  margin: 0;
+}
+@media (pointer: coarse), (max-width: 900px) {
+  .keyboard-hint {
+    display: none;
+  }
+  .touch-hint {
+    display: inline;
+  }
+  .chamber-hint {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+}
+@media (max-width: 740px) {
+  .chamber-tools {
+    margin-inline: calc(0px - var(--gutter));
+    gap: 6px;
+    padding: 4px 7px;
+  }
+  .chamber-hint {
+    font-size: 12px;
+    margin-right: auto;
+  }
+  .chamber-actions {
+    margin-left: 2px;
+  }
+  .walk-pad button,
+  .chamber-actions button {
+    width: clamp(34px, 9.3vw, 44px);
+    height: 42px;
+  }
 }
 .scene-display {
   position: absolute;
@@ -229,6 +369,24 @@
   right: 14px;
   gap: 7px;
   background: #0b131ee6;
+}
+.chamber-entry {
+  position: absolute;
+  z-index: 3;
+  right: 14px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 24px;
+  color: #111620;
+  background: var(--ink);
+  font-size: 14px;
+}
+.chamber-entry:hover {
+  background: var(--gold);
 }
 .record-wrap {
   padding-top: clamp(21px, 2.1vw, 38px);

@@ -20,6 +20,8 @@ The title is original vector lettering. The sloping crossbars of the two As echo
 
 ## Interaction
 
+For the first raid, the camera descends to floor 1, meets the rim of the castle at eye level and crosses the dungeon threshold. The doors open onto Illfang with an axe and buckler. The visitor can walk around him and turn back towards the entrance. The chamber and its furnishings are an original reconstruction of the encounter in episode 2. Reduced motion offers manual entry without the approach.
+
 The cover has one entry action and three named locations. The selected image crossfades when a new location is chosen. The entry action advances the camera towards that location. Small pointer and idle movements share one clock. A reduced-motion preference disables the camera movements and image transitions.
 
 The atlas indexes seven places by number and name. Selecting a floor moves the camera to its elevation before the interior appears. A separate control returns to the shell and its cutaway. On floors one and five, a second viewpoint connects the encounter to Asuna’s experience in the two Progressive films. Official footage is available on request. The chronicle organises events by year. Major story outcomes remain inside labelled disclosures. The [official chronology](https://www.swordart-onlineusa.com/chronology/), [Aincrad anime guide](https://www.swordart-online.net/aincrad/), [Aria film guide](https://saop-anime.com/aria/story-character/story/) and [Scherzo film guide](https://saop-anime.com/intro-character/story/) supply the setting and events. The illustrations, model proportions, surface ornament and undocumented architectural details are interpretations.

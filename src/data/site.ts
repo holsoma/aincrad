@@ -44,7 +44,7 @@ const chronology = "https://www.swordart-onlineusa.com/chronology/";
 export const floors: FloorRecord[] = [
   {
     number: 1,
-    label: "The first raid",
+    label: "Illfang’s chamber",
     scene: {
       title: "Illfang the Kobold Lord",
       work: "Episode 2 · Beater",

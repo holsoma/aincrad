@@ -77,6 +77,7 @@ const formatFloor = (n: number) => String(n).padStart(2, "0");
               />
             </div>
             <div class="scene-display"></div>
+            <div class="chamber-mount" aria-hidden="true" inert></div>
             <span class="art-credit">Original illustration</span>
             <div class="studio-foot">
               <span data-view-hint>Exterior view</span>
@@ -128,14 +129,83 @@ const formatFloor = (n: number) => String(n).padStart(2, "0");
               <Icon name="cube" size={16} />
               <span data-surface-text>Locate on castle</span>
             </button>
+            <button
+              type="button"
+              class="chamber-entry"
+              data-enter-reduced
+              hidden
+            >
+              <Icon name="forward" size={17} /> Explore in 3D
+            </button>
+          </div>
+          <div class="chamber-tools" data-chamber-tools hidden>
+            <p class="chamber-hint" id="chamber-hint">
+              <span class="keyboard-hint">WASD to walk</span>
+              <span class="touch-hint">Hold ↑ to walk</span>
+              <span>Drag to look</span>
+              <span class="exit-hint">Leave through the arch</span>
+            </p>
+            <div class="walk-pad" role="group" aria-label="Walk and turn">
+              <button
+                type="button"
+                data-turn="-1"
+                aria-label="Turn left"
+                title="Turn left"
+              >
+                <Icon name="turn-left" size={17} />
+              </button>
+              {(
+                [
+                  ["forward", "up", "Walk forwards"],
+                  ["back", "down", "Walk backwards"],
+                ] as const
+              ).map(([direction, icon, label]) => (
+                <button
+                  type="button"
+                  data-walk={direction}
+                  title={label}
+                  aria-label={label}
+                >
+                  <Icon name={icon} size={17} />
+                </button>
+              ))}
+              <button
+                type="button"
+                data-turn="1"
+                aria-label="Turn right"
+                title="Turn right"
+              >
+                <Icon name="turn-right" size={17} />
+              </button>
+            </div>
+            <div class="chamber-actions">
+              <button
+                type="button"
+                data-chamber-reset
+                aria-label="Reset your position in the chamber"
+                title="Reset your position in the chamber"
+              >
+                <Icon name="reset" size={17} />
+              </button>
+              <button
+                type="button"
+                data-chamber-expand
+                aria-label="Expand chamber"
+                aria-pressed="false"
+                title="Expand chamber"
+                hidden
+              >
+                <Icon name="expand" size={17} />
+              </button>
+            </div>
           </div>
         </section>
         <div class="record-wrap">
           <article id="exterior" class="floor-record" data-record="0">
             <h2>The floating castle</h2>
             <p>
-              Select a floor to enter its story. Open the cutaway to see where
-              the seven places sit within Aincrad’s hundred levels.
+              Enter Illfang’s chamber on floor 1, or choose another floor to
+              visit a scene from the anime.
             </p>
           </article>
           <article class="floor-record" data-record="section" hidden>
@@ -268,10 +338,11 @@ const formatFloor = (n: number) => String(n).padStart(2, "0");
         About the scenes and model <span aria-hidden="true">+</span>
       </summary>
       <p>
-        The floor scenes are original illustrations of events in the anime. The
-        anime stills and film clips come from the official publishers. The
-        castle is a reconstruction of its hundred levels, iron shell and summit
-        palace.{" "}
+        Illfang’s chamber is an explorable reconstruction of the first raid. Its
+        dimensions and stonework are an interpretation. The illustrated scenes
+        are original artwork. The anime stills and film clips come from the
+        official publishers. The castle is a reconstruction of its hundred
+        levels, iron shell and summit palace.{" "}
         <a href="https://www.swordart-online.net/aincrad/">
           Official Aincrad guide
         </a>
