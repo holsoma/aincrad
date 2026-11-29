@@ -1,98 +1,338 @@
+import { floors, floorURL, type FloorRecord } from "../data/site";
 import type { AincradViewer } from "./viewer";
-const mount = document.querySelector<HTMLElement>(".model-mount")!;
+
+const atlas = document.querySelector<HTMLElement>(".atlas")!;
+const mount = atlas.querySelector<HTMLElement>(".model-mount")!;
 const poster = mount.querySelector<HTMLImageElement>(".model-poster")!;
 const exteriorAlt = poster.alt;
-const records = [...document.querySelectorAll<HTMLElement>("[data-record]")];
-const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-floor]")];
-const toolbar = document.querySelector<HTMLElement>(".model-tools")!;
-const hint = document.querySelector<HTMLElement>("[data-view-hint]")!;
-const rotating = document.querySelector<HTMLButtonElement>("[data-rotate]")!;
+const display = atlas.querySelector<HTMLElement>(".scene-display")!;
+const recordWrap = atlas.querySelector<HTMLElement>(".record-wrap")!;
+const records = [...recordWrap.querySelectorAll<HTMLElement>("[data-record]")];
+const links = [...atlas.querySelectorAll<HTMLAnchorElement>("[data-floor]")];
+const perspectives = [
+  ...atlas.querySelectorAll<HTMLAnchorElement>("[data-perspective]"),
+];
+const select = atlas.querySelector<HTMLSelectElement>("[data-floor-select]")!;
+const steps = [...atlas.querySelectorAll<HTMLButtonElement>("[data-step]")];
+const surface = atlas.querySelector<HTMLButtonElement>("[data-surface]")!;
+const surfaceText = surface.querySelector<HTMLElement>("[data-surface-text]")!;
+const footer = atlas.querySelector<HTMLElement>(".studio-foot")!;
+const toolbar = footer.querySelector<HTMLElement>(".model-tools")!;
+const hint = footer.querySelector<HTMLElement>("[data-view-hint]")!;
+const rotating = footer.querySelector<HTMLButtonElement>("[data-rotate]")!;
 const cutawayButton =
-  document.querySelector<HTMLButtonElement>("[data-cutaway]")!;
-let viewer: AincradViewer | undefined;
-let selected = 0;
-let stillView = false;
+  footer.querySelector<HTMLButtonElement>("[data-cutaway]")!;
+const status = atlas.querySelector<HTMLElement>("[data-scene-status]")!;
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+
+const floorIndex = [0, ...floors.map((floor) => floor.number)];
+function selection(number: number, asuna = false, model = false) {
+  const floor = floors.find((entry) => entry.number === number);
+  return {
+    floor,
+    number: floor?.number ?? 0,
+    asuna: Boolean(floor?.asuna && asuna),
+    model: !floor || model,
+  };
+}
+type Selection = ReturnType<typeof selection>;
+function readSelection() {
+  const query = new URL(location.href).searchParams;
+  return selection(
+    Number(query.get("floor")),
+    query.get("perspective") === "asuna",
+    query.get("view") === "model",
+  );
+}
+
+let current = readSelection();
+let revision = 0;
 let cutaway = false;
-function updatePoster() {
-  if (!stillView) return;
-  const path = selected
-    ? "/art/model-" + selected + ".webp"
-    : "/art/model.webp";
-  if (poster.getAttribute("src") !== path) poster.src = path;
-  poster.alt = selected
-    ? "A gold ring marks floor " + selected + " on the exterior of Aincrad."
-    : exteriorAlt;
+let viewer: AincradViewer | undefined;
+let viewerModule: Promise<typeof import("./viewer")> | undefined;
+let viewerState = "idle";
+let activePicture: HTMLPictureElement | undefined;
+let pendingPicture: HTMLPictureElement | undefined;
+let dissolve: Animation | undefined;
+
+function syncRecord() {
+  const key = !current.number && cutaway ? "section" : String(current.number);
+  const version = current.asuna ? "asuna" : "story";
+  for (const article of records) {
+    article.hidden = article.dataset.record !== key;
+    if (article.hidden) {
+      article.querySelector("details")?.removeAttribute("open");
+      continue;
+    }
+    for (const text of article.querySelectorAll<HTMLElement>(
+      "[data-version]",
+    )) {
+      text.hidden = text.dataset.version !== version;
+    }
+    for (const link of article.querySelectorAll<HTMLAnchorElement>(
+      "[data-perspective]",
+    )) {
+      if (link.dataset.perspective === version)
+        link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
+    const line = article.querySelector<HTMLElement>("[data-section-key]");
+    if (line) line.hidden = !current.model || !cutaway;
+  }
 }
-function readFloor() {
-  const number = Number(new URL(location.href).searchParams.get("floor"));
-  return links.some((link) => Number(link.dataset.floor) === number)
-    ? number
-    : 0;
-}
-function render(floor: number) {
-  selected = floor;
-  updatePoster();
-  links.forEach((link) => {
-    if (Number(link.dataset.floor) === floor)
+
+function syncSelection() {
+  atlas.dataset.floorNumber = String(current.number);
+  for (const link of links) {
+    if (Number(link.dataset.floor) === current.number)
       link.setAttribute("aria-current", "true");
     else link.removeAttribute("aria-current");
-  });
-  const recordKey = !floor && cutaway ? "section" : String(floor);
-  records.forEach((record) => {
-    record.hidden = record.dataset.record !== recordKey;
-    const sectionKey = record.querySelector<HTMLElement>("[data-section-key]");
-    if (sectionKey) sectionKey.hidden = !cutaway;
-    if (record.hidden) record.querySelector("details")?.removeAttribute("open");
-  });
-}
-function move(floor: number, push: boolean) {
-  if (push && floor !== readFloor())
-    history.pushState(null, "", floor ? "?floor=" + floor : "/atlas/");
-  render(floor);
-  if (floor) viewer?.setFloor(floor);
-  else viewer?.reset();
-}
-links.forEach((link) =>
-  link.addEventListener("click", (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-      return;
-    event.preventDefault();
-    move(Number(link.dataset.floor), true);
-  }),
-);
-window.addEventListener("popstate", () => move(readFloor(), false));
-document.querySelector(".record-wrap")!.classList.add("enhanced");
-render(readFloor());
-function updateState(state: string) {
-  stillView = state !== "ready";
-  updatePoster();
-  toolbar.hidden = state !== "ready";
-  hint.textContent = state === "ready" ? "Drag to rotate" : "Still view";
-}
-mount.addEventListener("aincrad:viewer-state", (event) =>
-  updateState((event as CustomEvent).detail.state),
-);
-mount.addEventListener("aincrad:floor-change", (event) => {
-  const floor = (event as CustomEvent).detail.floor || 0;
-  if (selected !== floor) {
-    render(floor);
-    history.pushState(null, "", floor ? "?floor=" + floor : "/atlas/");
   }
+  select.value = String(current.number);
+  const index = floorIndex.indexOf(current.number);
+  for (const button of steps) {
+    button.disabled =
+      floorIndex[index + Number(button.dataset.step)] === undefined;
+  }
+  surface.hidden = !current.floor;
+  surfaceText.textContent = current.model ? "Enter scene" : "Locate on castle";
+  syncRecord();
+}
+
+function updateModelTools() {
+  const interactive = viewerState === "ready";
+  toolbar.hidden = !interactive;
+  hint.textContent = interactive
+    ? "Drag to rotate"
+    : viewerState === "idle"
+      ? "Exterior view"
+      : "Still view";
+  if (atlas.dataset.mode !== "model" || interactive) return;
+  const number = current.model ? current.number : 0;
+  const path = number ? "/art/model-" + number + ".webp" : "/art/model.webp";
+  if (poster.getAttribute("src") !== path) poster.src = path;
+  poster.alt = number
+    ? "A gold ring marks floor " + number + " on the exterior of Aincrad."
+    : exteriorAlt;
+}
+
+function showSurface(mode: "model" | "scene", entering = false) {
+  const model = mode === "model";
+  atlas.dataset.mode = mode;
+  atlas.toggleAttribute("data-entering", entering);
+  mount.inert = !model || entering;
+  mount.setAttribute("aria-hidden", String(!model || entering));
+  footer.hidden = !model || entering;
+  footer.inert = footer.hidden;
+  display.setAttribute("aria-hidden", String(model));
+  viewer?.setPresented(model);
+  updateModelTools();
+}
+
+async function getViewer(token: number) {
+  if (motion.matches) {
+    viewerState = "reduced-motion";
+    updateModelTools();
+    return;
+  }
+  if (viewer) return viewer;
+  try {
+    const { mountViewer } = await (viewerModule ??= import("./viewer"));
+    if (token !== revision || atlas.dataset.mode !== "model" || motion.matches)
+      return;
+    viewer ??= mountViewer(mount);
+    return viewer;
+  } catch {
+    viewerModule = undefined;
+    if (token !== revision) return;
+    viewerState = "unavailable";
+    updateModelTools();
+  }
+}
+
+async function showModel(state: Selection, token: number) {
+  showSurface("model");
+  const model = await getViewer(token);
+  if (token !== revision || !model) return;
+  if (state.number) model.setFloor(state.number);
+  else model.reset();
+}
+
+function loadPicture(scene: FloorRecord["scene"]) {
+  const picture = document.createElement("picture");
+  const small = document.createElement("source");
+  const img = document.createElement("img");
+  small.media = "(max-width: 760px)";
+  small.srcset = scene.art + "-small.webp";
+  img.alt = scene.alt;
+  img.decoding = "async";
+  picture.dataset.art = scene.art;
+  picture.style.opacity = "0";
+  picture.setAttribute("aria-hidden", "true");
+  picture.append(small, img);
+  display.append(picture);
+  pendingPicture = picture;
+  const loaded = new Promise<void>((resolve, reject) => {
+    img.onload = () => resolve();
+    img.onerror = () => reject(new Error("Scene image unavailable"));
+  });
+  img.src = scene.art + ".webp";
+  const ready = loaded.then(async () => {
+    if (img.decode) await img.decode();
+  });
+  return { picture, ready };
+}
+
+function revealPicture(picture: HTMLPictureElement, animate: boolean) {
+  const previous = activePicture;
+  activePicture = picture;
+  pendingPicture = undefined;
+  picture.style.opacity = "1";
+  picture.removeAttribute("aria-hidden");
+  if (previous === picture) return;
+  previous?.setAttribute("aria-hidden", "true");
+  if (animate && !motion.matches && picture.animate) {
+    const animation = picture.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 430,
+      easing: "ease-out",
+    });
+    dissolve = animation;
+    void animation.finished.catch(() => {}).then(() => previous?.remove());
+  } else previous?.remove();
+}
+
+async function flyToFloor(number: number, token: number) {
+  const model = await getViewer(token);
+  if (token === revision && model?.available && !motion.matches)
+    await model.flyToFloor(number);
+}
+
+async function showScene(
+  state: Selection,
+  token: number,
+  fly: boolean,
+  animate: boolean,
+) {
+  const floor = state.floor!;
+  const scene = state.asuna ? floor.asuna! : floor.scene;
+  if (fly) showSurface("model", true);
+  else showSurface("scene");
+  const { picture, ready } =
+    activePicture?.dataset.art === scene.art
+      ? { picture: activePicture, ready: Promise.resolve() }
+      : loadPicture(scene);
+  try {
+    await Promise.all([
+      ready,
+      fly ? flyToFloor(floor.number, token) : Promise.resolve(),
+    ]);
+    if (token !== revision) return;
+    showSurface("scene");
+    revealPicture(picture, animate);
+    status.textContent = "Floor " + floor.number + ". " + scene.title + ".";
+  } catch {
+    if (token !== revision) return;
+    navigate(selection(floor.number, state.asuna, true), "replace");
+    status.classList.remove("sr-only");
+    status.textContent =
+      "The floor illustration could not be loaded. Showing its position on the castle.";
+  }
+}
+
+type Change = "start" | "push" | "pop" | "replace";
+function navigate(next: Selection, change: Change) {
+  const url = floorURL(next.number, next.asuna, next.model);
+  if (change === "push" && url !== location.pathname + location.search)
+    history.pushState(null, "", url);
+  if (change === "replace") history.replaceState(null, "", url);
+  const animate = change === "push" && !motion.matches;
+  const fly =
+    animate &&
+    !next.model &&
+    viewerState !== "unavailable" &&
+    (atlas.dataset.mode === "model" || next.number !== current.number);
+  const token = ++revision;
+  pendingPicture?.remove();
+  pendingPicture = undefined;
+  dissolve?.cancel();
+  dissolve = undefined;
+  current = next;
+  status.classList.add("sr-only");
+  status.textContent = "";
+  syncSelection();
+  if (next.model) void showModel(next, token);
+  else void showScene(next, token, fly, animate);
+}
+
+function modified(event: MouseEvent) {
+  return (
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    event.button !== 0
+  );
+}
+for (const link of links) {
+  link.addEventListener("click", (event) => {
+    if (modified(event)) return;
+    event.preventDefault();
+    navigate(selection(Number(link.dataset.floor)), "push");
+  });
+}
+for (const link of perspectives) {
+  link.addEventListener("click", (event) => {
+    if (modified(event)) return;
+    event.preventDefault();
+    navigate(
+      selection(current.number, link.dataset.perspective === "asuna"),
+      "push",
+    );
+  });
+}
+select.addEventListener("change", () =>
+  navigate(selection(Number(select.value)), "push"),
+);
+for (const step of steps) {
+  step.addEventListener("click", () => {
+    const number =
+      floorIndex[
+        floorIndex.indexOf(current.number) + Number(step.dataset.step)
+      ];
+    if (number !== undefined) navigate(selection(number), "push");
+  });
+}
+surface.addEventListener("click", () => {
+  navigate(selection(current.number, current.asuna, !current.model), "push");
+});
+window.addEventListener("popstate", () => navigate(readSelection(), "pop"));
+motion.addEventListener("change", () => {
+  if (current.model || motion.matches) navigate(current, "pop");
+});
+
+mount.addEventListener("aincrad:viewer-state", (event) => {
+  viewerState = (event as CustomEvent).detail.state;
+  updateModelTools();
+});
+mount.addEventListener("aincrad:floor-change", (event) => {
+  const number = (event as CustomEvent).detail.floor ?? 0;
+  if (current.model && current.number !== number)
+    navigate(selection(number, false, true), "push");
 });
 mount.addEventListener("aincrad:cutaway", (event) => {
   cutaway = (event as CustomEvent).detail.enabled;
   cutawayButton.setAttribute("aria-pressed", String(cutaway));
-  render(selected);
+  syncRecord();
 });
 cutawayButton.addEventListener("click", () => viewer?.setCutaway(!cutaway));
-document
-  .querySelectorAll<HTMLButtonElement>("[data-zoom]")
-  .forEach((button) =>
-    button.addEventListener("click", () =>
-      viewer?.zoom(button.dataset.zoom === "1" ? 1 : -1),
-    ),
+for (const button of footer.querySelectorAll<HTMLButtonElement>(
+  "[data-zoom]",
+)) {
+  button.addEventListener("click", () =>
+    viewer?.zoom(button.dataset.zoom === "1" ? 1 : -1),
   );
-document
+}
+footer
   .querySelector("[data-reset]")!
   .addEventListener("click", () => viewer?.reset());
 function showRotation(enabled: boolean) {
@@ -105,29 +345,10 @@ showRotation(!matchMedia("(pointer: coarse)").matches);
 mount.addEventListener("aincrad:rotation", (event) =>
   showRotation((event as CustomEvent).detail.enabled),
 );
-rotating.addEventListener("click", () => {
-  const enabled = rotating.getAttribute("aria-pressed") !== "true";
-  viewer?.setRotating(enabled);
-  showRotation(enabled);
-});
-const motion = matchMedia("(prefers-reduced-motion: reduce)");
-let pending = false;
-async function start() {
-  if (viewer || pending) return;
-  if (motion.matches) {
-    updateState("reduced-motion");
-    return;
-  }
-  pending = true;
-  try {
-    const { mountViewer } = await import("./viewer");
-    viewer = mountViewer(mount);
-    if (selected) viewer.setFloor(selected);
-  } catch {
-    updateState("unavailable");
-  } finally {
-    pending = false;
-  }
-}
-motion.addEventListener("change", () => void start());
-void start();
+rotating.addEventListener("click", () =>
+  viewer?.setRotating(rotating.getAttribute("aria-pressed") !== "true"),
+);
+
+recordWrap.classList.add("enhanced");
+atlas.classList.add("enhanced");
+navigate(current, "start");

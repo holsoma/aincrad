@@ -1,156 +1,300 @@
 ---
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
-import { floors } from "../data/site";
+import { floors, floorURL } from "../data/site";
 import "../styles/atlas.css";
+
+const formatFloor = (n: number) => String(n).padStart(2, "0");
 ---
 
 <Base
   title="Floor atlas | Aincrad"
-  description="See the hundred floors of Aincrad in section and visit six locations from Sword Art Online."
   section="atlas"
+  description="Enter seven floors of Aincrad, discover the bosses of the original anime and follow Asuna through the first two Sword Art Online Progressive films."
 >
-  <div class="atlas">
+  <div class="atlas" data-mode="model" data-floor-number="0">
     <div class="atlas-desk">
-      <header class="atlas-title">
+      <aside class="floor-index" aria-label="Aincrad floor index">
         <h1>Floor atlas</h1>
-      </header>
-      <section class="studio" aria-label="Castle model">
-        <div class="model-mount">
-          <img
-            class="model-poster"
-            src="/art/model.webp"
-            alt="Aincrad in elevation, from its rocky underside to the red palace at the summit."
-            width="1065"
-            height="976"
-            fetchpriority="high"
-          />
-        </div>
-        <div class="studio-foot">
-          <span data-view-hint>Exterior view</span>
-          <div class="model-tools" hidden>
-            <button
-              type="button"
-              data-cutaway
-              aria-pressed="false"
-              title="Open the shell to see the floors"
-            >
-              Cutaway
-            </button>
-            <button
-              type="button"
-              data-rotate
-              aria-pressed="true"
-              title="Pause rotation"
-              aria-label="Pause rotation"
-            >
-              <Icon name="orbit" size={19} />
-            </button>
-            <button
-              type="button"
-              data-zoom="1"
-              title="Zoom in"
-              aria-label="Zoom in"
-            >
-              <Icon name="plus" size={16} />
-            </button>
-            <button
-              type="button"
-              data-zoom="-1"
-              title="Zoom out"
-              aria-label="Zoom out"
-            >
-              <Icon name="minus" size={16} />
-            </button>
-            <button
-              type="button"
-              data-reset
-              title="Reset view"
-              aria-label="Reset view"
-            >
-              <Icon name="reset" size={17} />
-            </button>
-          </div>
-        </div>
-      </section>
-      <section class="atlas-sidebar" aria-label="Floor records">
         <nav class="floor-picker" aria-label="Choose a floor">
-          <a
-            href="/atlas/#exterior"
-            data-floor="0"
-            aria-current="true"
-            aria-label="Whole castle"
-            title="Whole castle"
-          >
-            <Icon name="cube" size={18} />
+          <a href="/atlas/#exterior" data-floor="0" aria-current="true">
+            <span class="index-number">
+              <Icon name="cube" size={16} />
+            </span>
+            <span>Castle exterior</span>
+            <span class="index-arrow" aria-hidden="true">
+              →
+            </span>
           </a>
           {floors.map((floor) => (
             <a
-              href={`?floor=${floor.number}#record-${floor.number}`}
+              href={floorURL(floor.number) + "#record-" + floor.number}
               data-floor={floor.number}
-              aria-label={`Floor ${floor.number}, ${floor.name}`}
-              title={floor.name}
             >
-              {floor.number}
+              <span class="index-number">{formatFloor(floor.number)}</span>
+              <span>{floor.label}</span>
+              <span class="index-arrow" aria-hidden="true">
+                →
+              </span>
             </a>
           ))}
         </nav>
-        <div class="record-wrap" aria-live="polite">
+        <div class="pocket-picker">
+          <button
+            type="button"
+            data-step="-1"
+            aria-label="Previous atlas entry"
+          >
+            <Icon name="left" size={15} />
+          </button>
+          <label>
+            <span class="sr-only">Choose a floor</span>
+            <select data-floor-select>
+              <option value="0">Castle exterior</option>
+              {floors.map((floor) => (
+                <option value={floor.number}>
+                  {formatFloor(floor.number)} · {floor.label}
+                </option>
+              ))}
+            </select>
+            <span class="select-chevron" aria-hidden="true"></span>
+          </label>
+          <button type="button" data-step="1" aria-label="Next atlas entry">
+            <Icon name="right" size={15} />
+          </button>
+        </div>
+      </aside>
+      <div class="floor-stage">
+        <section class="studio" aria-label="Castle model and floor scenes">
+          <div class="studio-viewport">
+            <div class="model-mount">
+              <img
+                class="model-poster"
+                width="1065"
+                height="976"
+                src="/art/model.webp"
+                alt="Aincrad in elevation, from the rocky underside to its red summit."
+              />
+            </div>
+            <div class="scene-display"></div>
+            <span class="art-credit">Original illustration</span>
+            <div class="studio-foot">
+              <span data-view-hint>Exterior view</span>
+              <div class="model-tools" hidden>
+                <button
+                  type="button"
+                  data-cutaway
+                  aria-pressed="false"
+                  title="Expose the hundred floor plates"
+                >
+                  Cutaway
+                </button>
+                <button
+                  type="button"
+                  data-rotate
+                  aria-label="Pause rotation"
+                  aria-pressed="true"
+                  title="Pause rotation"
+                >
+                  <Icon name="orbit" size={19} />
+                </button>
+                <button
+                  type="button"
+                  data-zoom="1"
+                  aria-label="Zoom in"
+                  title="Zoom in"
+                >
+                  <Icon name="plus" size={16} />
+                </button>
+                <button
+                  type="button"
+                  data-zoom="-1"
+                  aria-label="Zoom out"
+                  title="Zoom out"
+                >
+                  <Icon name="minus" size={16} />
+                </button>
+                <button
+                  type="button"
+                  data-reset
+                  aria-label="Reset view"
+                  title="Reset view"
+                >
+                  <Icon name="reset" size={17} />
+                </button>
+              </div>
+            </div>
+            <button type="button" data-surface class="surface-switch" hidden>
+              <Icon name="cube" size={16} />
+              <span data-surface-text>Locate on castle</span>
+            </button>
+          </div>
+        </section>
+        <div class="record-wrap">
           <article id="exterior" class="floor-record" data-record="0">
             <h2>The floating castle</h2>
             <p>
-              A hundred floors rise through the iron shell. Above them stands
-              the Ruby Palace.
+              Select a floor to enter its story. Open the cutaway to see where
+              the seven places sit within Aincrad’s hundred levels.
             </p>
           </article>
           <article class="floor-record" data-record="section" hidden>
             <h2>Inside the shell</h2>
             <p>
-              Each plate is one floor. The iron belts around the castle enclose
-              several floors at a time.
+              Each horizontal plate is one floor. The iron belts on the outside
+              enclose several floors at a time.
             </p>
           </article>
           {floors.map((floor) => (
             <article
-              id={`record-${floor.number}`}
+              id={"record-" + floor.number}
               class="floor-record"
               data-record={floor.number}
             >
-              <h2>{floor.name}</h2>
-              <p>{floor.description}</p>
+              {floor.asuna && (
+                <nav
+                  class="perspective-nav"
+                  aria-label={"Perspective for floor " + floor.number}
+                >
+                  <a
+                    href={floorURL(floor.number) + "#record-" + floor.number}
+                    data-perspective="story"
+                    aria-current="true"
+                  >
+                    Boss encounter
+                  </a>
+                  <a
+                    href={
+                      floorURL(floor.number, true) + "#asuna-" + floor.number
+                    }
+                    data-perspective="asuna"
+                  >
+                    Asuna’s view
+                  </a>
+                </nav>
+              )}
+              <div data-version="story">
+                <noscript>
+                  <img
+                    id={"illustration-" + floor.number}
+                    class="printed-scene"
+                    src={floor.scene.art + "-small.webp"}
+                    alt={floor.scene.alt}
+                    width="720"
+                    height={floor.number === 22 ? 863 : 405}
+                    loading="lazy"
+                  />
+                </noscript>
+                <p class="scene-credit">
+                  Floor {formatFloor(floor.number)} <i aria-hidden="true"></i>{" "}
+                  {floor.scene.work}
+                </p>
+                <h2>{floor.scene.title}</h2>
+                <p>{floor.scene.description}</p>
+                <div class="scene-links">
+                  {floor.still && (
+                    <a
+                      class="screen-link"
+                      href={floor.still.source}
+                      data-still={floor.still.url}
+                      data-still-alt={floor.still.alt}
+                      data-media-title={floor.scene.work}
+                    >
+                      <Icon name="photo" size={16} /> View anime still
+                    </a>
+                  )}
+                  <a class="source-link" href={floor.scene.source.url}>
+                    {floor.scene.source.title}{" "}
+                    <Icon name="up-right" size={12} />
+                  </a>
+                </div>
+              </div>
+              {floor.asuna && (
+                <div data-version="asuna" id={"asuna-" + floor.number}>
+                  <noscript>
+                    <img
+                      id={"illustration-asuna-" + floor.number}
+                      class="printed-scene"
+                      src={floor.asuna.art + "-small.webp"}
+                      alt={floor.asuna.alt}
+                      width="720"
+                      height="405"
+                      loading="lazy"
+                    />
+                  </noscript>
+                  <p class="scene-credit">
+                    Floor {formatFloor(floor.number)} <i aria-hidden="true"></i>{" "}
+                    {floor.asuna.work}
+                  </p>
+                  <h2>{floor.asuna.title}</h2>
+                  <p>{floor.asuna.description}</p>
+                  <div class="scene-links">
+                    <a
+                      class="screen-link"
+                      href={
+                        "https://www.youtube.com/watch?v=" + floor.asuna.video
+                      }
+                      data-video={floor.asuna.video}
+                      data-media-title={floor.asuna.work}
+                    >
+                      <span class="play-mark" aria-hidden="true"></span>
+                      {floor.asuna.videoLabel}
+                    </a>
+                    <a class="source-link" href={floor.asuna.source.url}>
+                      {floor.asuna.source.title}{" "}
+                      <Icon name="up-right" size={12} />
+                    </a>
+                  </div>
+                </div>
+              )}
               <p class="section-key" data-section-key hidden>
                 The gold line marks floor {floor.number}.
               </p>
-              <details>
+              <details class="outcome">
                 <summary>
-                  Reveal story details <span aria-hidden="true">+</span>
+                  Reveal story outcome <span aria-hidden="true">+</span>
                 </summary>
-                <small>{floor.spoiler.scope}</small>
-                <p>{floor.spoiler.text}</p>
+                <small>{floor.spoilerScope}</small>
+                <p>{floor.outcome}</p>
               </details>
-              <a class="record-source" href={floor.source.url}>
-                {floor.source.title} <Icon name="up-right" size={12} />
-              </a>
             </article>
           ))}
         </div>
-      </section>
+        <p class="status-line sr-only" role="status" data-scene-status></p>
+      </div>
     </div>
     <details class="model-note">
       <summary>
-        About the reconstruction <span aria-hidden="true">+</span>
+        About the scenes and model <span aria-hidden="true">+</span>
       </summary>
       <p>
-        The hundred floors, iron shell and summit palace follow Sword Art
-        Online. The galleries, surface details and lighting are an artist’s
-        interpretation.{" "}
+        The floor scenes are original illustrations of events in the anime. The
+        anime stills and film clips come from the official publishers. The
+        castle is a reconstruction of its hundred levels, iron shell and summit
+        palace.{" "}
         <a href="https://www.swordart-online.net/aincrad/">
           Official Aincrad guide
         </a>
       </p>
     </details>
   </div>
+  <dialog class="screen-room" aria-labelledby="screen-title">
+    <div class="screen-head">
+      <h2 id="screen-title"></h2>
+      <button type="button" data-screen-close>
+        Close <Icon name="cross" size={17} />
+      </button>
+    </div>
+    <div class="screen-media"></div>
+    <div class="screen-caption">
+      <p data-media-caption></p>
+      <a data-media-source href="https://www.swordart-onlineusa.com/">
+        Open official source <Icon name="up-right" size={14} />
+      </a>
+    </div>
+  </dialog>
   <script>
     import "../lib/atlas";
+    import "../lib/screen-room";
   </script>
 </Base>

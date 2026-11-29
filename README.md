@@ -2,7 +2,7 @@
 
 ![Aincrad suspended over a sea of clouds at sunset](public/art/social-cover.jpg)
 
-An unofficial Sword Art Online tribute. Three evening scenes lead into a three-dimensional model of the floating castle, six floor records and an episode chronology.
+An unofficial Sword Art Online tribute. Three evening scenes lead into a three-dimensional model of the floating castle, seven illustrated floor records and an episode chronology.
 
 ## Run
 
@@ -25,10 +25,11 @@ Astro writes the static site to `dist/`. To host it, set `SITE_URL` to the chose
 
 ## Explore
 
-- Choose a thumbnail on the cover to visit the exterior, the Town of Beginnings or the lakeside cabin. Follow the entry link to inspect that location in the model. The two interior scenes can be bookmarked at `/#town` and `/#cabin`.
+- Choose a thumbnail on the cover to visit the exterior, the Town of Beginnings or the lakeside cabin. The entry link opens the castle model or the story for the selected floor. The town and cabin views can be bookmarked at `/#town` and `/#cabin`.
 - Open the floor atlas and drag to orbit the castle. Scroll or pinch to zoom. With the model focused, use the arrow keys to orbit, plus and minus to zoom and Home to reset.
-- Select **Cutaway** to open the shell and see the hundred floor plates. Selecting a recorded floor highlights its elevation in the section.
-- Select a floor to highlight its elevation. Floor selections can be bookmarked, including `/atlas/?floor=22`.
+- Select **Cutaway** to open the shell and see the hundred floor plates. At a selected floor, a gold line marks its elevation.
+- Choose a named floor to travel from the castle into its illustrated scene. **Locate on castle** returns to the same elevation in the model. Both the scene and the model view can be bookmarked.
+- On floors one and five, **Asuna’s view** opens a second illustration and account from the *Progressive* films. The first floor includes an official clip from *Aria of a Starless Night*. The fifth includes the official *Scherzo of Deep Night* trailer.
 - The atlas displays a render of the same model when WebGL is unavailable or reduced motion is enabled. Floor records and their spoiler controls work in both views.
 - Sound is optional. The wind and tones are synthesised in the browser.
 
@@ -36,6 +37,6 @@ Astro writes the static site to `dist/`. To host it, set `SITE_URL` to the chose
 
 The [official chronology](https://www.swordart-onlineusa.com/chronology/), [Aincrad anime guide](https://www.swordart-online.net/aincrad/) and [Progressive film site](https://saop-anime.com/aria/story-character/story/) informed the records. The site distinguishes the original game from subsequent events in *Ordinal Scale*.
 
-The model is an original procedural exterior study. It has a hundred floor elevations and six documented locations. Surface ornament, proportions, lighting and the illustrated scenes are interpretations. The project uses original illustrations generated with ImageGen, self-hosted type and synthesised audio. Sword Art Online and its characters belong to their respective rights holders.
+The model is an original procedural exterior study. It has a hundred floor elevations and seven documented locations. Surface ornament, proportions, lighting and the illustrated scenes are interpretations. The project uses original illustrations generated with ImageGen, self-hosted type and synthesised audio. Anime stills link to their original publisher and official video players load on request. Sword Art Online and its characters belong to their respective rights holders.
 
 The visual references and design choices are recorded in [DESIGN.md](DESIGN.md).

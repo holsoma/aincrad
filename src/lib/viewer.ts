@@ -6,6 +6,8 @@ import { createAincrad, floorHeight, floorRadius } from "./aincrad-model";
 export interface AincradViewer {
   readonly available: boolean;
   setFloor(floor: number | null): void;
+  flyToFloor(floor: number): Promise<void>;
+  setPresented(visible: boolean): void;
   zoom(direction: 1 | -1): void;
   setRotating(enabled: boolean): void;
   setCutaway(enabled: boolean): void;
@@ -138,7 +140,14 @@ function startRenderer(
       : floorHeight(floor) + (floor === 100 ? 0.75 : 0.12);
   }
 
-  function travel(radius: number, phi: number, theta: number, y: number) {
+  function travel(
+    radius: number,
+    phi: number,
+    theta: number,
+    y: number,
+    entering = false,
+    arrived?: () => void,
+  ) {
     moving?.kill();
     const current = new THREE.Spherical().setFromVector3(
       offset.copy(camera.position).sub(controls.target),
@@ -160,8 +169,8 @@ function startRenderer(
       phi,
       theta: current.theta + shortest,
       y,
-      zoom: cutaway ? 2.1 : 1,
-      duration: 0.78,
+      zoom: entering ? 1.5 : cutaway ? 2.1 : 1,
+      duration: entering ? 0.85 : 0.78,
       ease: "power3.inOut",
       onUpdate: () => {
         if (camera.zoom !== view.zoom) {
@@ -173,11 +182,17 @@ function startRenderer(
       onComplete: () => {
         moving = undefined;
         needsRender = true;
+        arrived?.();
       },
+      onInterrupt: arrived,
     });
   }
 
-  function setFloor(floor: number | null) {
+  function setFloor(
+    floor: number | null,
+    entering = false,
+    arrived?: () => void,
+  ) {
     zoomFactor = 1;
     currentFloor = floor;
     home = floor === null;
@@ -194,7 +209,9 @@ function startRenderer(
         ? initialAzimuth
         : controls.getAzimuthalAngle();
     travel(
-      distanceFor(floor),
+      entering && floor !== null
+        ? Math.max(controls.minDistance + 0.4, floorRadius(floor) + 3)
+        : distanceFor(floor),
       cutaway
         ? Math.PI / 2 - 0.025
         : floor === null
@@ -202,6 +219,8 @@ function startRenderer(
           : Math.PI / 2 - 0.11,
       angle,
       targetHeight(floor),
+      entering,
+      arrived,
     );
   }
 
@@ -384,6 +403,28 @@ function startRenderer(
   gsap.ticker.add(tick);
   return {
     setFloor,
+    flyToFloor(floor) {
+      return new Promise<void>((resolve) => setFloor(floor, true, resolve));
+    },
+    setPresented(enabled) {
+      controls.enabled = enabled;
+      gsap.ticker.remove(tick);
+      if (enabled) {
+        // Leave room to see the next approach, even if the floors are adjacent.
+        if (currentFloor !== null && !cutaway && camera.zoom > 1) {
+          camera.zoom = 1;
+          camera.updateProjectionMatrix();
+          pose(
+            distanceFor(currentFloor),
+            controls.getPolarAngle(),
+            controls.getAzimuthalAngle(),
+            targetHeight(currentFloor),
+          );
+        }
+        needsRender = true;
+        gsap.ticker.add(tick);
+      }
+    },
     zoom,
     setCutaway,
     reset: () => {
@@ -422,6 +463,7 @@ export function mountViewer(container: HTMLElement): AincradViewer {
   let rotating = !matchMedia("(pointer: coarse)").matches;
   let orbitChosen = false;
   let cutaway = false;
+  let presented = true;
   let cleanupCanvas: (() => void) | undefined;
 
   function announce(state: ViewState) {
@@ -474,6 +516,7 @@ export function mountViewer(container: HTMLElement): AincradViewer {
       announce("reduced-motion");
       return;
     }
+    if (!presented) return;
     const canvas = document.createElement("canvas");
     try {
       const gl = canvas.getContext("webgl2", {
@@ -526,6 +569,17 @@ export function mountViewer(container: HTMLElement): AincradViewer {
     },
     setFloor,
     setCutaway,
+    flyToFloor(floor) {
+      setCutaway(false);
+      selected = floor;
+      return active?.flyToFloor(floor) ?? Promise.resolve();
+    },
+    setPresented(enabled) {
+      if (enabled === presented) return;
+      presented = enabled;
+      if (active) active.setPresented(enabled);
+      else if (enabled && !preference.matches) refresh();
+    },
     reset,
     zoom: (direction) => active?.zoom(direction),
     setRotating(enabled) {

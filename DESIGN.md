@@ -1,6 +1,6 @@
 # Aincrad at dusk
 
-The opening is a single evening view of the floating castle. Kirito and Asuna stand on the near ridge. The scale of those two figures, the illuminated floors and the cloud between them establish the distance. Choosing a different view takes the visitor to the Town of Beginnings or the cabin on floor 22. Each view leads directly to its position in the three-dimensional model.
+The opening is a single evening view of the floating castle. Kirito and Asuna stand on the near ridge. The scale of those two figures, the illuminated floors and the cloud between them establish the distance. Choosing a different view takes the visitor to the Town of Beginnings or the cabin on floor 22. The exterior leads into the three-dimensional model. The town and cabin lead into the story of their floor.
 
 ## Reference study
 
@@ -22,4 +22,4 @@ The title is original vector lettering. The sloping crossbars of the two As echo
 
 The cover has one entry action and three named locations. The selected image crossfades when a new location is chosen. The entry action advances the camera towards that location. Small pointer and idle movements share one clock. A reduced-motion preference disables the camera movements and image transitions.
 
-The floor atlas contains the hundred-floor exterior, six documented locations and a longitudinal cutaway. The chronicle organises events by year. Major story outcomes remain inside labelled disclosures. The [official chronology](https://www.swordart-onlineusa.com/chronology/), [Aincrad anime guide](https://www.swordart-online.net/aincrad/) and [Progressive film synopsis](https://saop-anime.com/aria/story-character/story/) supply the setting and events. The illustrations, model proportions, surface ornament and undocumented architectural details are interpretations.
+The atlas indexes seven places by number and name. Selecting a floor moves the camera to its elevation before the interior appears. A separate control returns to the shell and its cutaway. On floors one and five, a second viewpoint connects the encounter to Asuna’s experience in the two Progressive films. Official footage is available on request. The chronicle organises events by year. Major story outcomes remain inside labelled disclosures. The [official chronology](https://www.swordart-onlineusa.com/chronology/), [Aincrad anime guide](https://www.swordart-online.net/aincrad/), [Aria film guide](https://saop-anime.com/aria/story-character/story/) and [Scherzo film guide](https://saop-anime.com/intro-character/story/) supply the setting and events. The illustrations, model proportions, surface ornament and undocumented architectural details are interpretations.

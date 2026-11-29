@@ -6,7 +6,8 @@ type Entry = {
   date: string;
   title: string;
   text: string;
-  episode: string;
+  episodes: number[];
+  scene?: { floor: number; label: string };
   reveal?: { label: string; text: string };
 };
 
@@ -19,14 +20,14 @@ const years: { year: number; entries: Entry[] }[] = [
         date: "2022-11-06",
         title: "The first login",
         text: "At 13:00 in Japan, Sword Art Online opens its servers. That evening, Kayaba summons the players to the Town of Beginnings. The log-out button is gone.",
-        episode: "01",
+        episodes: [1],
       },
       {
         day: "03 Dec",
         date: "2022-12-03",
         title: "The first raid",
         text: "Kirito and Asuna take their places in Diabel’s raid party. Beyond the doors of the first boss chamber stands Illfang the Kobold Lord.",
-        episode: "02",
+        episodes: [2],
       },
     ],
   },
@@ -38,14 +39,14 @@ const years: { year: number; entries: Entry[] }[] = [
         date: "2023-04-08",
         title: "The Moonlit Black Cats",
         text: "Kirito helps a small guild of friends fight off a group of monsters. They offer him a place among them. He accepts and keeps his level to himself.",
-        episode: "03",
+        episodes: [3],
       },
       {
         day: "25 Dec",
         date: "2023-12-25",
         title: "A voice on Christmas morning",
         text: "A gift box reaches Kirito on Christmas Day. Inside is a recorded message from Sachi, a member of the Moonlit Black Cats.",
-        episode: "03",
+        episodes: [3],
       },
     ],
   },
@@ -57,7 +58,8 @@ const years: { year: number; entries: Entry[] }[] = [
         date: "2024-10-18",
         title: "The Gleam Eyes",
         text: "Kirito and Asuna find the boss chamber on floor 74 and retreat. When soldiers from the Aincrad Liberation Army enter the room, the pair turn back to help.",
-        episode: "09",
+        episodes: [9],
+        scene: { floor: 74, label: "Inside the boss chamber" },
         reveal: {
           label: "Reveal episode 9 outcome",
           text: "Kirito draws Elucidator and Dark Repulsor. He uses Starburst Stream to defeat The Gleam Eyes in front of the surviving players.",
@@ -68,14 +70,15 @@ const years: { year: number; entries: Entry[] }[] = [
         date: "2024-10-25",
         title: "A house by the lake",
         text: "Asuna takes leave from the Knights of the Blood Oath. She and Kirito move into a log cabin among the trees on floor 22.",
-        episode: "11",
+        episodes: [11],
       },
       {
         day: "07 Nov",
         date: "2024-11-07",
         title: "The raid on floor 75",
         text: "In Collinia, Kirito and Asuna meet Klein and Agil at the teleport gate. Together with the Knights of the Blood Oath, they enter the chamber of the Skull Reaper.",
-        episode: "14",
+        episodes: [13, 14],
+        scene: { floor: 75, label: "Face the Skull Reaper" },
         reveal: {
           label: "Reveal the Aincrad ending",
           text: "After the raid, Kirito exposes Heathcliff as Kayaba. Their duel ends at 14:55. The system announces that the game is clear, twenty-five floors below the summit.",
@@ -131,7 +134,7 @@ const years: { year: number; entries: Entry[] }[] = [
                   {entry.date === "2024-10-25" && (
                     <a
                       class="cabin-still"
-                      href="/atlas/?floor=22"
+                      href="/atlas/?floor=22#illustration-22"
                       aria-label="Explore the lakeside cabin on floor 22"
                     >
                       <picture>
@@ -157,14 +160,46 @@ const years: { year: number; entries: Entry[] }[] = [
                       <p>{entry.reveal.text}</p>
                     </details>
                   )}
-                  <a
-                    class="episode"
-                    href={`https://www.swordart-onlineusa.com/aincrad/story/?no=${entry.episode}`}
-                    aria-label={`Episode ${Number(entry.episode)} official guide`}
-                  >
-                    Episode {Number(entry.episode)}{" "}
-                    <span aria-hidden="true">↗</span>
-                  </a>
+                  <div class="event-links">
+                    {entry.scene && (
+                      <a
+                        class="scene-link"
+                        href={`/atlas/?floor=${entry.scene.floor}#illustration-${entry.scene.floor}`}
+                      >
+                        {entry.scene.label} <span aria-hidden="true">→</span>
+                      </a>
+                    )}
+                    {entry.episodes.map((episode) => (
+                      <a
+                        class="episode"
+                        href={`https://www.swordart-onlineusa.com/aincrad/story/?no=${String(episode).padStart(2, "0")}`}
+                        aria-label={`Episode ${episode} official guide`}
+                      >
+                        Episode {episode} <span aria-hidden="true">↗</span>
+                      </a>
+                    ))}
+                  </div>
+                  {entry.episodes.includes(2) && (
+                    <aside
+                      class="film-parallel"
+                      aria-label="The Progressive films"
+                    >
+                      <p>
+                        The <i>Progressive</i> film{" "}
+                        <i>Aria of a Starless Night</i> follows{" "}
+                        <a href="/atlas/?floor=1&perspective=asuna#illustration-asuna-1">
+                          Asuna on floor 1
+                        </a>
+                        , from her first lessons with Mito to the raid on
+                        Illfang. In <i>Scherzo of Deep Night</i>, she and Kirito
+                        gather a party to face{" "}
+                        <a href="/atlas/?floor=5&perspective=asuna#illustration-asuna-5">
+                          Fuscus on floor 5
+                        </a>
+                        .
+                      </p>
+                    </aside>
+                  )}
                 </div>
               </li>
             ))}
@@ -345,7 +380,7 @@ const years: { year: number; entries: Entry[] }[] = [
     margin-top: 9px;
   }
   .event summary,
-  .episode {
+  .event-links a {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -355,7 +390,7 @@ const years: { year: number; entries: Entry[] }[] = [
     font: 500 14px/1.35 var(--sans);
   }
   .event summary:hover,
-  .episode:hover {
+  .event-links a:hover {
     text-decoration: underline;
     text-underline-offset: 4px;
   }
@@ -375,15 +410,37 @@ const years: { year: number; entries: Entry[] }[] = [
     padding-left: 13px;
     border-left: 1px solid var(--line);
   }
-  .episode {
-    color: var(--muted);
+  .event-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 23px;
     margin-top: 4px;
   }
-  .episode span {
+  .episode {
+    color: var(--muted);
+  }
+  .event-links span {
     transition: translate 0.22s var(--ease);
+  }
+  .scene-link:hover span {
+    translate: 3px 0;
   }
   .episode:hover span {
     translate: 2px -2px;
+  }
+  .film-parallel {
+    max-width: 53ch;
+    margin-top: 17px;
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+    color: var(--muted);
+    font: 400 16px/1.55 var(--sans);
+  }
+  .film-parallel a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   .cabin-still {
     display: block;

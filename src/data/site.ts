@@ -1,84 +1,212 @@
-export interface FloorRecord {
-  number: number;
-  name: string;
-  description: string;
-  spoiler: { scope: string; text: string };
-  source: { title: string; url: string };
+export interface SourceLink {
+  title: string;
+  url: string;
 }
 
-const chronology = {
-  title: "Official Sword Art Online chronology",
-  url: "https://www.swordart-onlineusa.com/chronology/",
+interface Scene {
+  title: string;
+  description: string;
+  art: string;
+  alt: string;
+  work: string;
+  source: SourceLink;
+}
+
+export interface FloorRecord {
+  number: number;
+  label: string;
+  scene: Scene;
+  outcome: string;
+  spoilerScope: string;
+  asuna?: Scene & {
+    video: string;
+    videoLabel: string;
+  };
+  still?: { url: string; alt: string; source: string };
+}
+
+const episode = (n: number): SourceLink => ({
+  title: "Official episode guide",
+  url:
+    "https://www.swordart-onlineusa.com/aincrad/story/?no=" +
+    String(n).padStart(2, "0"),
+});
+const aria = {
+  title: "Official film guide",
+  url: "https://saop-anime.com/aria/story-character/story/",
 };
+const scherzo = {
+  title: "Official film guide",
+  url: "https://saop-anime.com/intro-character/story/",
+};
+const chronology = "https://www.swordart-onlineusa.com/chronology/";
 
 export const floors: FloorRecord[] = [
   {
     number: 1,
-    name: "Town of Beginnings",
-    description:
-      "On launch day, players gather in the town square. Here, game designer Akihiko Kayaba tells them what it will take to leave Aincrad.",
-    spoiler: {
-      scope: "Episode 2",
-      text: "A month later, the first floor still stands. Kirito and Asuna join the raid on Illfang the Kobold Lord to open the way to floor two.",
+    label: "The first raid",
+    scene: {
+      title: "Illfang the Kobold Lord",
+      work: "Episode 2 · Beater",
+      art: "/art/floors/illfang",
+      alt: "Asuna faces Illfang with her rapier drawn. Across the torchlit hall he holds an axe and round shield.",
+      description:
+        "Diabel leads the first raid. Kirito has fought Illfang in the beta test, but when the Kobold Lord changes weapons, the pattern he remembers breaks.",
+      source: episode(2),
     },
-    source: chronology,
+    outcome:
+      "Kirito and Asuna switch places in the fight and bring Illfang down. The route to the second floor opens.",
+    spoilerScope: "Episode 2",
+    still: {
+      url: chronology + "assets/img/visual/img_04.jpg",
+      alt: "Kirito looks back at the players gathered in the first-floor boss chamber.",
+      source: chronology,
+    },
+    asuna: {
+      title: "Before she was the Flash",
+      work: "Progressive · Aria of a Starless Night",
+      art: "/art/floors/asuna-first-floor",
+      alt: "Mito watches as Asuna extends her rapier beneath the overhanging floor of Aincrad.",
+      description:
+        "The television episode meets Asuna at the raid meeting. Aria starts earlier. Her classmate Mito introduces her to SAO, and Asuna has to learn how to use a rapier before she can offer to fight beside Kirito.",
+      source: aria,
+      video: "lWQhKCBnCiY",
+      videoLabel: "Watch the Beginner clip",
+    },
+  },
+  {
+    number: 5,
+    label: "The fifth-floor ruins",
+    scene: {
+      title: "Fuscus the Vacant Colossus",
+      work: "Progressive · Scherzo of Deep Night",
+      art: "/art/floors/fuscus",
+      alt: "A stone fist rises from the blue-lit paving in front of Asuna.",
+      description:
+        "The raiders search the chamber for a boss. The stone beneath their feet is part of it. Fuscus rises in pieces, scattering the party across the floor.",
+      source: scherzo,
+    },
+    outcome:
+      "Asuna and Kirito’s party clears the floor and secures the guild flag. The two rival guilds are denied the prize that could have set them against each other.",
+    spoilerScope: "Scherzo of Deep Night",
+    asuna: {
+      title: "What Asuna overhears",
+      work: "Progressive · Scherzo of Deep Night",
+      art: "/art/floors/asuna-fifth-floor",
+      alt: "Argo points out a passage to Asuna among the broken arches of the fifth-floor ruins.",
+      description:
+        "The television series skips this floor. In Scherzo, Asuna can turn to Argo for information. In the ruins she overhears a plot to turn two guilds against each other. Reaching the boss first becomes a way to stop a fight between players.",
+      source: scherzo,
+      video: "ulYxPXqp13Q",
+      videoLabel: "Watch the film trailer",
+    },
   },
   {
     number: 22,
-    name: "Lakeside cabin",
-    description:
-      "Outside Coral City, anglers gather by a lake. The woods nearby shelter a log cabin, far below the floors where the raiding parties fight.",
-    spoiler: {
-      scope: "Episode 11",
-      text: "Kirito and Asuna make their home here. Following a report of a ghost in the woods, they find a lost child named Yui.",
+    label: "Lakeside cabin",
+    scene: {
+      title: "A house by the lake",
+      work: "Episode 11 · The Girl of Morning Dew",
+      art: "/art/dusk-cabin",
+      alt: "A cabin window lights the edge of a quiet lake in the woods of floor 22.",
+      description:
+        "Asuna takes leave from the Knights of the Blood Oath. She and Kirito move into a log cabin in the woods, far below the front line.",
+      source: episode(11),
     },
-    source: chronology,
+    outcome:
+      "Searching the woods after a report of a ghost, they find a lost child. The only name she remembers is Yui.",
+    spoilerScope: "Episode 11",
+    still: {
+      url: chronology + "assets/img/visual/img_22.jpg",
+      alt: "Asuna leans over the cabin railing, with Kirito beside her.",
+      source: chronology,
+    },
   },
   {
     number: 50,
-    name: "Algade",
-    description:
-      "Halfway up the castle lies the town of Algade. Kirito comes here to visit Agil, an axe fighter who also runs a shop.",
-    spoiler: {
-      scope: "Episode 10",
-      text: "In Algade, Kirito puts on the uniform of the Knights of the Blood Oath. He tells Asuna what happened to the last guild he joined.",
+    label: "Algade",
+    scene: {
+      title: "Agil’s shop",
+      work: "Episode 10 · Crimson Killing Intent",
+      art: "/art/floors/algade",
+      alt: "Agil stands behind his wooden counter, with lanterns burning along the Algade street outside.",
+      description:
+        "In Algade, Kirito changes into the uniform of the Knights of the Blood Oath. Asuna finally learns why he has spent so much of the game alone.",
+      source: episode(10),
     },
-    source: chronology,
+    outcome:
+      "Kirito tells Asuna about the Moonlit Black Cats. He had hidden his level from them and still holds himself responsible for their deaths.",
+    spoilerScope: "Episodes 3 and 10",
+    still: {
+      url: chronology + "assets/img/visual/img_20.jpg",
+      alt: "Kirito tries on the white and red uniform of the Knights of the Blood Oath in Algade.",
+      source: chronology,
+    },
   },
   {
     number: 74,
-    name: "The boss chamber",
-    description:
-      "At the end of this floor’s labyrinth, Kirito and Asuna find the doors to the boss chamber. The Gleam Eyes waits inside.",
-    spoiler: {
-      scope: "Episode 9",
-      text: "With a party trapped in the chamber, Kirito draws his second sword. The other players see his Dual Blades skill for the first time.",
+    label: "The Gleam Eyes",
+    scene: {
+      title: "The Gleam Eyes",
+      work: "Episode 9 · The Blue-Eyed Demon",
+      art: "/art/floors/gleam-eyes",
+      alt: "The horned Gleam Eyes holds a broad sword over the raid party in a hall lit by blue flames.",
+      description:
+        "Kirito and Asuna retreat after their first glimpse of the boss. When soldiers from the Army enter the chamber, Asuna hears their cries and runs back in.",
+      source: episode(9),
     },
-    source: chronology,
+    outcome:
+      "Kirito draws his second sword. With Asuna and Klein buying him time, he uses Dual Blades to defeat The Gleam Eyes.",
+    spoilerScope: "Episode 9",
+    still: {
+      url: "https://www.swordart-onlineusa.com/aincrad/assets/img/story/pic/9_pic1.jpg",
+      alt: "A close-up of The Gleam Eyes in the seventy-fourth floor’s boss chamber.",
+      source: episode(9).url,
+    },
   },
   {
     number: 75,
-    name: "Collinia",
-    description:
-      "Players gather at Collinia’s teleport gate before the raid. In the labyrinth beyond the town, teleport crystals no longer offer a way out of the boss chamber.",
-    spoiler: {
-      scope: "Episode 14 · Aincrad ending",
-      text: "After the Skull Reaper falls, Kirito identifies Heathcliff as Kayaba. Their duel ends the game on 7 November 2024.",
+    label: "The Skull Reaper",
+    scene: {
+      title: "The Skull Reaper",
+      work: "Episodes 13 and 14 · Aincrad",
+      art: "/art/floors/skull-reaper",
+      alt: "The Skull Reaper hangs from the ceiling, its two front scythes poised above the raid party.",
+      description:
+        "The raid leaves Collinia together. Inside the chamber, the doors close and the danger comes from overhead. Teleport crystals cannot get the party out.",
+      source: episode(14),
     },
-    source: chronology,
+    outcome:
+      "After the Skull Reaper falls, Kirito exposes Heathcliff as Kayaba. Their duel ends the original game on 7 November 2024.",
+    spoilerScope: "The ending of the Aincrad arc",
+    still: {
+      url: chronology + "assets/img/visual/img_29.jpg",
+      alt: "Klein and Agil greet the others in Collinia before the floor 75 raid.",
+      source: chronology,
+    },
   },
   {
     number: 100,
-    name: "Ruby Palace",
-    description:
-      "A red palace crowns the hundredth floor. On launch day, this summit is the last destination standing between the players and home.",
-    spoiler: {
-      scope: "Aincrad ending and Ordinal Scale",
-      text: "The original players win their freedom on floor 75. Kirito and his friends reach the Ruby Palace in the later events of Ordinal Scale.",
+    label: "Ruby Palace",
+    scene: {
+      title: "The Ruby Palace",
+      work: "Sword Art Online the Movie · Ordinal Scale",
+      art: "/art/floors/ruby-palace",
+      alt: "A crimson palace rises above the last inhabited tier of the floating castle.",
+      description:
+        "The palace crowns Aincrad’s hundredth floor. It is the destination Kayaba sets for the players at the start of the game.",
+      source: { title: "Official film site", url: "https://sao-movie.net/us/" },
     },
-    source: {
-      title: "Ordinal Scale · official film site",
-      url: "https://sao-movie.net/us/",
-    },
+    outcome:
+      "The original game ends on floor 75. Kirito and his friends enter the summit palace later in Ordinal Scale.",
+    spoilerScope: "Aincrad and Ordinal Scale",
   },
 ];
+
+export function floorURL(number: number, asuna = false, model = false) {
+  if (!number) return "/atlas/";
+  const query = new URLSearchParams({ floor: String(number) });
+  if (asuna) query.set("perspective", "asuna");
+  if (model) query.set("view", "model");
+  return "/atlas/?" + query;
+}
