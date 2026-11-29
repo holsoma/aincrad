@@ -1,0 +1,24 @@
+---
+interface Props {
+  file: string;
+  alt: string;
+  priority?: boolean;
+  sizes?: string;
+}
+const { file, alt, priority = false, sizes = "100vw" } = Astro.props;
+---
+
+<picture style="display:contents">
+  <source media="(max-width: 760px)" srcset={"/art/" + file + "-small.webp"} />
+  <img
+    src={"/art/" + file + ".webp"}
+    srcset={"/art/" + file + "-small.webp 720w, /art/" + file + ".webp 1672w"}
+    sizes={sizes}
+    width="1672"
+    height="941"
+    loading={priority ? "eager" : "lazy"}
+    fetchpriority={priority ? "high" : undefined}
+    decoding="async"
+    alt={alt}
+  />
+</picture>

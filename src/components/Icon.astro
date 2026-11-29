@@ -1,0 +1,55 @@
+---
+interface Props {
+  name:
+    | "mark"
+    | "cube"
+    | "up-right"
+    | "down"
+    | "left"
+    | "right"
+    | "cross"
+    | "menu"
+    | "reset"
+    | "plus"
+    | "minus"
+    | "orbit"
+    | "photo"
+    | "compass"
+    | "map";
+  size?: number;
+}
+const { name, size = 20 } = Astro.props;
+const paths = {
+  mark: "M12 1.2 15 6.5 12 5.7 9 6.5ZM8 8l4-1.1L16 8l1.5 2.7L12 9.3l-5.5 1.4ZM5.3 12.3l6.7-1.8 6.7 1.8 1.4 2.5-8.1-2-8.1 2ZM2 16.6l10-2.4 10 2.4-10 2.6Zm5.4 2.7 4.6 1.2 4.6-1.2-4.6 4Z",
+  cube: "m12 2.8 8.4 4.8v9.1L12 21.5l-8.4-4.8V7.6Zm0 9.5 8.1-4.5M12 12.3 3.9 7.8M12 12.3v9",
+  "up-right": "M5 18 18 5M6 5h12v12",
+  down: "M12 3v17m-6-6 6 6 6-6",
+  left: "m14.5 5-7 7 7 7",
+  right: "m9.5 5 7 7-7 7",
+  cross: "m5 5 14 14M19 5 5 19",
+  menu: "M3 8h18M3 16h18",
+  reset: "M4.5 10a7.7 7.7 0 1 1 1.1 7M4 4v6h6",
+  plus: "M12 4v16M4 12h16",
+  minus: "M4 12h16",
+  orbit:
+    "M3.4 15.7c-2-3.1 7.3-10.6 13.9-10.1 7 .5 2.6 7.5-2.7 10.6-4.1 2.4-8.8 3-11.2-.5ZM12 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 1 1 0-3Z",
+  photo: "M3 5h18v14H3zM6 15l4-4 3 3 2-2 3 3",
+  compass:
+    "m12 2 2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4ZM12 2v20M2 12h20",
+  map: "m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16",
+};
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill={name === "mark" ? "currentColor" : "none"}
+  stroke={name === "mark" ? "none" : "currentColor"}
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <path d={paths[name]} />
+</svg>

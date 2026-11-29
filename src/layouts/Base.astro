@@ -1,0 +1,134 @@
+---
+import Icon from "../components/Icon.astro";
+import "../styles/global.css";
+import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource/barlow/latin-400.css";
+import "@fontsource/barlow/latin-500.css";
+import "@fontsource/barlow/latin-600.css";
+interface Props {
+  title: string;
+  description: string;
+  section?: string;
+  image?: string;
+}
+const {
+  title,
+  description,
+  section,
+  image = "/art/social-cover.jpg",
+} = Astro.props;
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
+const socialImage = Astro.site ? new URL(image, Astro.site).href : image;
+const nav = [
+  { path: "/", name: "Overview", id: "overview" },
+  { path: "/atlas/", name: "Floor atlas", id: "atlas" },
+  { path: "/chronicle/", name: "Chronicle", id: "chronicle" },
+];
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#131311" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={socialImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: title,
+        description,
+        inLanguage: "en-GB",
+        url: canonical,
+        isPartOf: { "@type": "WebSite", name: "Aincrad Archive" },
+      })}
+    ></script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a href="#main" class="skip">
+      Skip to content
+    </a>
+    <div class="route-veil" aria-hidden="true"></div>
+    <header class="masthead">
+      <a class="brand" href="/" aria-label="Aincrad Archive home">
+        <Icon name="mark" size={33} />
+        <span>
+          AINCRAD <b>ARCHIVE</b>
+        </span>
+      </a>
+      <nav class="primary-nav" aria-label="Main navigation" id="primary-nav">
+        {nav.map((item) => (
+          <a
+            href={item.path}
+            aria-current={item.id === section ? "page" : undefined}
+          >
+            {item.name}
+          </a>
+        ))}
+      </nav>
+      <div class="header-actions">
+        <button
+          class="sound-toggle"
+          type="button"
+          data-sound
+          aria-label="Sound off. Enable ambient sound"
+          aria-pressed="false"
+        >
+          <i class="wave" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+            <i></i>
+            <i></i>
+          </i>
+          <span>
+            SOUND <b>OFF</b>
+          </span>
+        </button>
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-label="Open navigation"
+          aria-controls="primary-nav"
+          aria-expanded="false"
+        >
+          <Icon name="menu" />
+          <Icon name="cross" />
+        </button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="footer">
+      <a class="brand" href="/">
+        <Icon name="mark" size={25} />
+        <span>
+          AINCRAD <b>ARCHIVE</b>
+        </span>
+      </a>
+      <p>An unofficial tribute to Sword Art Online by Reki Kawahara.</p>
+      <a
+        class="footer-source"
+        href="https://www.swordart-onlineusa.com/chronology/"
+      >
+        Official chronology <Icon name="up-right" size={13} />
+      </a>
+    </footer>
+    <script>
+      import "../lib/site-runtime";
+    </script>
+  </body>
+</html>

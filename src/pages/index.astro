@@ -1,0 +1,141 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import PlateImage from "../components/PlateImage.astro";
+import { plates } from "../data/plates";
+import "../styles/home.css";
+const [cover, ...places] = plates;
+---
+
+<Base
+  title="Aincrad Archive | A Sword Art Online tribute"
+  description="Explore a three-dimensional reconstruction of Aincrad, the floating castle of Sword Art Online. Visit its floors and follow the events of the original arc."
+  section="overview"
+>
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    media="(max-width: 760px)"
+    href="/art/exterior-small.webp"
+    fetchpriority="high"
+  />
+  <section
+    class="cover"
+    aria-label="Illustrated views of Aincrad"
+    aria-roledescription="carousel"
+    data-plate="0"
+  >
+    <div class="artwork" aria-hidden="true">
+      <div class="image-bed">
+        <PlateImage file={cover.file} alt={cover.alt} priority />
+      </div>
+    </div>
+    <div class="cover-shade"></div>
+    <a class="summit-pin" href="/atlas/?floor=100">
+      <span>
+        FL. 100 <b>Ruby Palace</b>
+      </span>
+      <i aria-hidden="true"></i>
+    </a>
+    <div class="cover-body">
+      <div class="cover-copy">
+        <p class="cover-label">
+          <i aria-hidden="true"></i> SWORD ART ONLINE <span>/</span> WORLD
+          ARCHIVE
+        </p>
+        <h1 data-cover-title>{cover.title}</h1>
+        <p class="japanese" lang="ja" data-cover-ja>
+          {cover.japanese}
+        </p>
+        <p class="cover-desc" data-cover-desc>
+          {cover.description}
+        </p>
+        <div class="cover-links">
+          <a href="/atlas/" class="button" data-cover-cta>
+            <Icon name="cube" size={19} />
+            <span>Explore in 3D</span>
+          </a>
+          <a href="#floors" class="text-link">
+            Browse floors <Icon name="down" size={15} />
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="plate-rail">
+      <div class="plate-caption">
+        <Icon name="compass" size={22} />
+        <span class="plate-num">
+          FIG. <span data-plate-number>01</span>
+        </span>
+        <i></i>
+        <span data-plate-name>{cover.name}</span>
+      </div>
+      <div class="scene-switcher">
+        <span class="scene-count">
+          <b data-plate-count>01</b>
+          <span>/</span>03
+        </span>
+        <div class="scene-tracks" aria-hidden="true">
+          <i class="current"></i>
+          <i></i>
+          <i></i>
+        </div>
+        <button type="button" aria-label="Previous scene" data-prev>
+          <Icon name="left" size={15} />
+        </button>
+        <button type="button" aria-label="Next scene" data-next>
+          <Icon name="right" size={15} />
+        </button>
+      </div>
+    </div>
+    <span class="sr-only" aria-live="polite" data-announcement></span>
+  </section>
+  <section id="floors" class="field-guide">
+    <div class="guide-heading">
+      <div>
+        <p class="kicker">The floor atlas</p>
+        <h2 class="section-title">
+          Inside the castle<span>.</span>
+        </h2>
+      </div>
+      <a class="text-link atlas-link" href="/atlas/">
+        View floor atlas <Icon name="up-right" size={16} />
+      </a>
+    </div>
+    <div class="place-grid">
+      {places.map((place) => (
+        <a class="place" href={"/atlas/?floor=" + place.floor}>
+          <div class="place-image">
+            <PlateImage
+              file={place.file}
+              alt={place.alt}
+              sizes="(max-width: 680px) 100vw, 50vw"
+            />
+            <span class="place-floor">
+              FLOOR {String(place.floor).padStart(2, "0")}
+            </span>
+          </div>
+          <div class="place-caption">
+            <h3>{place.name}</h3>
+            <span class="round-open">
+              <Icon name="up-right" size={18} />
+            </span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+  <a class="chronicle-band" href="/chronicle/">
+    <div>
+      <p class="kicker">2022 / 2024</p>
+      <h2 class="section-title">The Aincrad chronicle</h2>
+    </div>
+    <span class="text-link">
+      Read the timeline <Icon name="up-right" size={17} />
+    </span>
+  </a>
+  <script>
+    import "../lib/cover";
+  </script>
+</Base>

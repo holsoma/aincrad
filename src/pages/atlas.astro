@@ -1,0 +1,175 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { floors } from "../data/site";
+import "../styles/atlas.css";
+const number = (floor: number) => String(floor).padStart(2, "0");
+---
+
+<Base
+  title="Floor atlas | Aincrad Archive"
+  description="Rotate the floating castle of Aincrad, inspect its exterior and locate six floors from Sword Art Online."
+  section="atlas"
+>
+  <div class="atlas">
+    <div class="atlas-title">
+      <div>
+        <p class="kicker">Architectural study</p>
+        <h1 class="section-title">
+          Floor atlas<span>.</span>
+        </h1>
+      </div>
+      <span class="atlas-total">
+        <b>100</b> FLOORS
+      </span>
+    </div>
+    <div class="atlas-desk">
+      <section class="studio" aria-label="Castle model">
+        <div class="studio-label micro">
+          <Icon name="cube" size={16} />{" "}
+          <span data-studio-label>Exterior study</span>
+        </div>
+        <div class="studio-lining" aria-hidden="true"></div>
+        <div class="model-mount">
+          <img
+            class="model-poster"
+            width="1066"
+            height="976"
+            src="/art/model.webp"
+            alt="A model of Aincrad showing its narrowing iron shell, red palace, lower galleries and rocky underside."
+          />
+        </div>
+        <div class="studio-foot">
+          <span data-view-hint>Exterior elevation</span>
+          <div class="model-tools" hidden>
+            <button
+              type="button"
+              data-cutaway
+              aria-pressed="false"
+              title="Cut a section through the hundred floors"
+            >
+              Cutaway
+            </button>
+            <button
+              type="button"
+              data-rotate
+              aria-pressed="true"
+              title="Pause rotation"
+              aria-label="Pause rotation"
+            >
+              <Icon name="orbit" size={19} />
+            </button>
+            <button
+              type="button"
+              data-zoom="1"
+              title="Zoom in"
+              aria-label="Zoom in"
+            >
+              <Icon name="plus" size={16} />
+            </button>
+            <button
+              type="button"
+              data-zoom="-1"
+              title="Zoom out"
+              aria-label="Zoom out"
+            >
+              <Icon name="minus" size={16} />
+            </button>
+            <button
+              type="button"
+              data-reset
+              title="Reset view"
+              aria-label="Reset view"
+            >
+              <Icon name="reset" size={16} />
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="atlas-sidebar" aria-label="Floor records">
+        <p class="micro side-label">Six recorded floors</p>
+        <nav class="floor-picker" aria-label="Choose a floor record">
+          <a
+            href="/atlas/#exterior"
+            data-floor="0"
+            aria-current="true"
+            aria-label="Whole castle exterior"
+          >
+            <Icon name="cube" size={17} />
+          </a>
+          {floors.map((f) => (
+            <a
+              href={"?floor=" + f.number + "#record-" + f.number}
+              data-floor={f.number}
+              aria-label={"Floor " + number(f.number) + ", " + f.name}
+            >
+              {number(f.number)}
+            </a>
+          ))}
+        </nav>
+        <div class="record-wrap" aria-live="polite">
+          <article id="exterior" class="floor-record" data-record="0">
+            <p class="kicker">Exterior</p>
+            <h2>The floating castle</h2>
+            <p>
+              Aincrad hangs above the clouds. A hundred levels rise from the
+              broad first floor to the Ruby Palace at the summit.
+            </p>
+            <p class="floor-instruction">
+              Select a floor to bring its position on the castle into view.
+            </p>
+          </article>
+          <article class="floor-record" data-record="section" hidden>
+            <p class="kicker">Longitudinal section</p>
+            <h2>Inside the shell</h2>
+            <p>
+              Each horizontal plate is one floor. The iron belts on the outside
+              wrap around several floors at a time.
+            </p>
+            <p class="floor-instruction">
+              Select a floor to trace its plate in gold.
+            </p>
+          </article>
+          {floors.map((f) => (
+            <article
+              id={"record-" + f.number}
+              class="floor-record"
+              data-record={f.number}
+            >
+              <p class="kicker">Floor {number(f.number)}</p>
+              <h2>{f.name}</h2>
+              <p>{f.description}</p>
+              <p class="floor-instruction" data-section-key hidden>
+                The gold line marks floor {f.number} in the open section.
+              </p>
+              <details>
+                <summary>
+                  Reveal story details <span>+</span>
+                </summary>
+                <small>{f.spoiler.scope}</small>
+                <p>{f.spoiler.text}</p>
+              </details>
+              <a class="record-source" href={f.source.url}>
+                {f.source.title} <Icon name="up-right" size={13} />
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+    <div class="model-note">
+      <h2>About the model</h2>
+      <p>
+        The hundred floor levels, the tapered iron shell and the summit palace
+        follow the setting of Sword Art Online. The galleries, surface details
+        and lighting are an artist’s reconstruction.{" "}
+        <a href="https://www.swordart-online.net/aincrad/">
+          Official Aincrad guide <Icon name="up-right" size={12} />
+        </a>
+      </p>
+    </div>
+  </div>
+  <script>
+    import "../lib/atlas";
+  </script>
+</Base>

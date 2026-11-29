@@ -1,0 +1,71 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Base
+  title="Floor not found | Aincrad Archive"
+  description="This floor is outside the archive. Return to the castle or open the floor atlas."
+>
+  <section class="missing">
+    <picture>
+      <source media="(max-width:760px)" srcset="/art/exterior-small.webp" />
+      <img
+        src="/art/exterior.webp"
+        alt="Aincrad floating in the evening sky"
+        width="1672"
+        height="941"
+      />
+    </picture>
+    <div>
+      <p class="kicker">404 / Missing record</p>
+      <h1>Floor not found.</h1>
+      <p>The archive has no record at this address.</p>
+      <a class="button" href="/">
+        <Icon name="compass" size={17} />
+        Return to the castle
+      </a>
+    </div>
+  </section>
+</Base>
+<style>
+  .missing {
+    isolation: isolate;
+    position: relative;
+    overflow: hidden;
+    min-height: 75svh;
+    display: flex;
+    align-items: center;
+    padding: 50px var(--gutter);
+  }
+  .missing img,
+  .missing::after {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+  }
+  .missing::after {
+    content: "";
+    z-index: -1;
+    background: linear-gradient(90deg, #101414ef, transparent);
+  }
+  h1 {
+    font: 400 clamp(70px, 8vw, 132px)/1 var(--serif);
+    letter-spacing: -0.035em;
+    margin: 16px 0;
+  }
+  .button {
+    margin-top: 24px;
+  }
+  @media (max-width: 650px) {
+    .missing img {
+      object-position: 76% top;
+    }
+    .missing::after {
+      background: linear-gradient(90deg, #0b0d0cce, #0b0d0c5c);
+    }
+  }
+</style>
