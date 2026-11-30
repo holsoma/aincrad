@@ -2,7 +2,7 @@
 
 ![Aincrad suspended over a sea of clouds at sunset](public/art/social-cover.jpg)
 
-An unofficial Sword Art Online tribute. Three evening scenes lead into a three-dimensional model of the floating castle, Illfang’s walkable boss chamber, seven floor records and an episode chronology.
+An unofficial Sword Art Online tribute. Three evening scenes lead into a three-dimensional model of the floating castle, the walkable boss chambers of Illfang and Fuscus, seven floor records and an episode chronology.
 
 ## Run
 
@@ -28,9 +28,10 @@ Pushes to `main` build and publish the site on [GitHub Pages](https://holsoma.gi
 - Choose a thumbnail on the cover to visit the exterior, the Town of Beginnings or the lakeside cabin. The entry link opens the castle model or the story for the selected floor. The town and cabin views can be bookmarked at `/#town` and `/#cabin`.
 - Open the floor atlas and drag to orbit the castle. Scroll or pinch to zoom. With the model focused, use the arrow keys to orbit, plus and minus to zoom and Home to reset.
 - Select **Cutaway** to open the shell and see the hundred floor plates. At a selected floor, a gold line marks its elevation.
-- Choose **Illfang’s chamber** to fly to floor 1 and pass through its doors. Walk with WASD, the arrow keys or the on-screen arrows. Drag to look around, or use Q and E to turn. Walk back through the passage arch to return to the castle. The reset button restores your starting position inside the hall.
+- Choose **Illfang’s chamber** on floor 1 or **Fuscus’s chamber** on floor 5 to pass through the doors. Walk with WASD, the arrow keys or the on-screen arrows. Drag to look around, or use Q and E to turn. Walk back through the passage to return to the same floor on the castle.
+- In Fuscus’s chamber, cross a blue line to mark the tile beneath you. Step aside to see a stone fist rise there. Choose **Asuna’s view** to enter from the other side of the steps with her rapier drawn.
 - Other floors open an illustrated scene. **Locate on castle** returns to the same elevation in the model. Both the scene and the model view can be bookmarked.
-- On floors one and five, **Asuna’s view** opens a second illustration and account from the *Progressive* films. The first floor includes an official clip from *Aria of a Starless Night*. The fifth includes the official *Scherzo of Deep Night* trailer.
+- On floor 1, **Asuna’s view** opens an illustration and account from *Aria of a Starless Night*. Both chambers link to footage from their respective *Progressive* films.
 - Reduced motion opens with a still rendered from the chamber and an **Explore in 3D** option that skips the camera journey. The same still appears when WebGL is unavailable.
 - Sound is optional. The wind and tones are synthesised in the browser.
 

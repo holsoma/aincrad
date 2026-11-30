@@ -1,7 +1,5 @@
 import * as THREE from "three";
 import { gsap } from "gsap";
-import { createIllfang } from "./illfang";
-import { createIllfangHall, firstThroneStep } from "./illfang-hall";
 
 export type WalkDirection = "forward" | "back" | "left" | "right";
 
@@ -24,42 +22,34 @@ const keyDirections: Record<string, WalkDirection | undefined> = {
   KeyD: "right",
   ArrowRight: "right",
 };
-const bossZ = -6;
-const eyeHeight = 1.67;
-const arrival = { x: -2.2, z: 5.8, pitch: 0.073, yaw: -0.09 };
+export interface ChamberWorld {
+  name: string;
+  eyeHeight: number;
+  arrival: { x: number; z: number; pitch: number; yaw: number };
+  halfWidth: number;
+  minHorizontalFov?: number;
+  back: number;
+  ground(x: number, z: number): number;
+  clearAt(x: number, z: number, height: number): boolean;
+  setGate(progress: number): void;
+  update(
+    elapsed: number,
+    camera: THREE.PerspectiveCamera,
+    delta: number,
+    reduced: boolean,
+    canExplore: boolean,
+  ): void;
+  reset?(): void;
+}
+
+export type ChamberFactory = (
+  scene: THREE.Scene,
+  camera: THREE.PerspectiveCamera,
+  asuna: boolean,
+  events: { announce(message: string): void; redraw(): void },
+) => ChamberWorld;
 const walkSpeed = 4.5;
 const entryDuration = 1.7;
-
-// The torso and equipment take up different parts of the floor. Keeping
-// their footprints separate leaves a walkable route behind the tail.
-const obstacles = [
-  { x: 0, z: bossZ, rx: 1.67, rz: 1.39 },
-  { x: -1.83, z: bossZ + 0.4, rx: 1.0, rz: 0.98 },
-  { x: 1.73, z: bossZ + 0.48, rx: 1.03, rz: 1.03 },
-  { x: 0.5, z: bossZ - 1.48, rx: 0.97, rz: 1.04 },
-];
-
-function pavingHeight(x: number, z: number) {
-  const riseFromFront = (firstThroneStep + 0.15 - z) / 0.43;
-  const riseFromSide = 1 + Math.floor((5.25 - Math.abs(x)) / 0.1);
-  return 0.174 * Math.max(0, Math.min(7, riseFromFront, riseFromSide));
-}
-
-function clearAt(x: number, z: number, height: number) {
-  const side = Math.abs(x);
-  // The open leaves lie along the jambs. Outside them the front wall is solid.
-  if (z > 12.65 && z < 16.45 && side > 2.74 && side < 3.52) return false;
-  if (z > 15.45 && z < 16.9 && side >= 2.74) return false;
-  if (z >= 16.9 && side > 3.56) return false;
-  if (z > 26.3 && (x < -2.1 || x > 0.94)) return false;
-  if (z < firstThroneStep - 2.09 && side < 1.51) return false;
-  if (Math.abs(pavingHeight(x, z) - height) > 0.31) return false;
-  return obstacles.every((obstacle) => {
-    const dx = (x - obstacle.x) / obstacle.rx;
-    const dz = (z - obstacle.z) / obstacle.rz;
-    return dx * dx + dz * dz >= 1;
-  });
-}
 
 function releaseModels(scene: THREE.Scene) {
   const geometries = new Set<THREE.BufferGeometry>();
@@ -89,6 +79,9 @@ function releaseModels(scene: THREE.Scene) {
 
 export function mountRaidChamber(
   mount: HTMLElement,
+  createRoom: ChamberFactory,
+  asuna: boolean,
+  announce: (message: string) => void,
   onLost: () => void,
   onExit?: () => void,
 ): RaidChamber | null {
@@ -97,8 +90,9 @@ export function mountRaidChamber(
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const scene = new THREE.Scene();
   let renderer: THREE.WebGLRenderer;
-  let hall: ReturnType<typeof createIllfangHall>;
-  let boss: ReturnType<typeof createIllfang>;
+  const camera = new THREE.PerspectiveCamera(44.5, 1, 0.055, 110);
+  let world: ChamberWorld;
+  let dirty = true;
   const gl = canvas.getContext("webgl2", {
     antialias: !compact,
     alpha: false,
@@ -116,21 +110,21 @@ export function mountRaidChamber(
     return null;
   }
   try {
-    hall = createIllfangHall();
-    scene.add(hall.group);
-    boss = createIllfang();
-    boss.group.position.z = bossZ;
-    scene.add(boss.group);
+    world = createRoom(scene, camera, asuna, {
+      announce,
+      redraw() {
+        dirty = true;
+        renderer.shadowMap.needsUpdate = true;
+      },
+    });
   } catch {
     releaseModels(scene);
     renderer.dispose();
     renderer.forceContextLoss();
     return null;
   }
-  const camera = new THREE.PerspectiveCamera(44.5, 1, 0.055, 110);
+  const { eyeHeight, arrival, clearAt } = world;
   camera.rotation.order = "YXZ";
-  scene.fog = new THREE.Fog(0xb6b9d0, 21, 84);
-  renderer.setClearColor(0x262438);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -143,7 +137,7 @@ export function mountRaidChamber(
   canvas.setAttribute("role", "group");
   canvas.setAttribute(
     "aria-label",
-    "Walk through Illfang’s chamber. Use W, A, S, D or the arrow keys to move, Q and E to turn, or drag to look around.",
+    `Walk through ${world.name}. Use W, A, S, D or the arrow keys to move, Q and E to turn, or drag to look around.`,
   );
   canvas.style.cssText =
     "display:block;width:100%;height:100%;touch-action:none;cursor:grab;";
@@ -154,9 +148,7 @@ export function mountRaidChamber(
   let destroyed = false;
   let visible = true;
   let modalOpen = false;
-  let dirty = true;
   let elapsed = 0;
-  let attention = 0;
   let shadowTime = -1;
   let renderTime = 0;
   let entryTime = 0;
@@ -184,20 +176,20 @@ export function mountRaidChamber(
     const x = THREE.MathUtils.clamp(
       camera.position.x +
         (Math.cos(yaw) * lateral - Math.sin(yaw) * forward) * step,
-      -7.5,
-      7.5,
+      -world.halfWidth,
+      world.halfWidth,
     );
     const z = THREE.MathUtils.clamp(
       camera.position.z +
         (-Math.sin(yaw) * lateral - Math.cos(yaw) * forward) * step,
-      firstThroneStep - 3.3,
+      world.back,
       27.15,
     );
     const height = camera.position.y - eyeHeight;
     if (clearAt(x, camera.position.z, height)) camera.position.x = x;
     if (clearAt(camera.position.x, z, height)) camera.position.z = z;
     camera.position.y =
-      eyeHeight + pavingHeight(camera.position.x, camera.position.z);
+      eyeHeight + world.ground(camera.position.x, camera.position.z);
     mount.toggleAttribute("data-at-exit", camera.position.z > 21);
     if (camera.position.z >= 27.05) onExit?.();
     dirty = true;
@@ -225,14 +217,18 @@ export function mountRaidChamber(
 
   function resetView() {
     mount.removeAttribute("data-at-exit");
-    camera.position.set(arrival.x, eyeHeight, arrival.z);
+    camera.position.set(
+      arrival.x,
+      eyeHeight + world.ground(arrival.x, arrival.z),
+      arrival.z,
+    );
     camera.rotation.set(arrival.pitch, arrival.yaw, 0, "YXZ");
     dirty = true;
   }
 
   function finishEntry() {
     if (!arrived) return;
-    hall.setGate(1);
+    world.setGate(1);
     resetView();
     renderer.shadowMap.needsUpdate = true;
     const resolve = arrived;
@@ -245,11 +241,12 @@ export function mountRaidChamber(
     const t = entryTime / entryDuration;
     const travel = THREE.MathUtils.smootherstep(t, 0, 1);
     const turnInside = THREE.MathUtils.smootherstep(t, 0.5, 1);
-    hall.setGate(THREE.MathUtils.smootherstep(t, 0.025, 0.52));
+    world.setGate(THREE.MathUtils.smootherstep(t, 0.025, 0.52));
+    const z = THREE.MathUtils.lerp(23, arrival.z, travel);
     camera.position.set(
       arrival.x * turnInside,
-      eyeHeight,
-      THREE.MathUtils.lerp(23, arrival.z, travel),
+      eyeHeight + world.ground(arrival.x * turnInside, z),
+      z,
     );
     camera.rotation.set(
       THREE.MathUtils.lerp(0.015, arrival.pitch, travel),
@@ -284,26 +281,8 @@ export function mountRaidChamber(
       }
     }
     if (renderTime + 0.001 < interval || (motion.matches && !dirty)) return;
-    if (!motion.matches) {
-      elapsed += renderTime;
-      const dz = camera.position.z - bossZ;
-      const distance = Math.hypot(camera.position.x, dz);
-      const nearby = 1 - THREE.MathUtils.smoothstep(distance, 4, 9);
-      const inSight = THREE.MathUtils.smoothstep(dz, -1.5, 1);
-      const towardsVisitor = THREE.MathUtils.clamp(
-        camera.position.x / 2.5,
-        -1,
-        1,
-      );
-      attention = THREE.MathUtils.damp(
-        attention,
-        nearby * inSight * towardsVisitor,
-        2.8,
-        renderTime,
-      );
-      boss.update(elapsed, attention);
-      hall.update(elapsed);
-    }
+    if (!motion.matches) elapsed += renderTime;
+    world.update(elapsed, camera, renderTime, motion.matches, !arrived);
     // Static architectural shadows are reused between small changes in pose.
     if (!motion.matches && elapsed - shadowTime >= (arrived ? 0.14 : 1)) {
       renderer.shadowMap.needsUpdate = true;
@@ -350,6 +329,17 @@ export function mountRaidChamber(
       return;
     renderer.setDrawingBufferSize(width, height, ratio);
     camera.aspect = width / height;
+    if (world.minHorizontalFov) {
+      const halfAngle = THREE.MathUtils.degToRad(world.minHorizontalFov * 0.5);
+      camera.fov = THREE.MathUtils.clamp(
+        2 *
+          THREE.MathUtils.radToDeg(
+            Math.atan(Math.tan(halfAngle) / camera.aspect),
+          ),
+        44.5,
+        68,
+      );
+    }
     camera.updateProjectionMatrix();
     dirty = true;
   }
@@ -470,9 +460,10 @@ export function mountRaidChamber(
       if (destroyed || gl.isContextLost()) return;
       finishEntry();
       releaseInputs();
+      world.reset?.();
       resetView();
       active = true;
-      hall.setGate(1);
+      world.setGate(1);
       let ready: Promise<void> | undefined;
       if (
         animate &&
@@ -482,9 +473,9 @@ export function mountRaidChamber(
         !modalOpen
       ) {
         entryTime = 0;
-        camera.position.set(0, eyeHeight, 23);
+        camera.position.set(0, eyeHeight + world.ground(0, 23), 23);
         camera.rotation.set(0.015, 0, 0, "YXZ");
-        hall.setGate(0);
+        world.setGate(0);
         ready = new Promise<void>((resolve) => {
           arrived = resolve;
         });
@@ -492,6 +483,7 @@ export function mountRaidChamber(
       lowResolution = Boolean(software && arrived);
       resize();
       renderer.shadowMap.needsUpdate = true;
+      world.update(elapsed, camera, 0, motion.matches, false);
       if (visible && !document.hidden && !modalOpen)
         renderer.render(scene, camera);
       syncClock();
@@ -523,6 +515,7 @@ export function mountRaidChamber(
       if (!active) return;
       releaseInputs();
       finishEntry();
+      world.reset?.();
       resetView();
     },
     destroy() {

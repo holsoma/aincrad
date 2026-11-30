@@ -19,6 +19,7 @@ export interface FloorRecord {
   scene: Scene;
   outcome: string;
   spoilerScope: string;
+  clip?: { id: string; start: number; title: string; label: string };
   asuna?: Scene & {
     video: string;
     videoLabel: string;
@@ -46,6 +47,12 @@ export const floors: FloorRecord[] = [
   {
     number: 1,
     label: "Illfang’s chamber",
+    clip: {
+      id: "h24YbwWGiF0",
+      start: 48,
+      title: "Aria of a Starless Night · First-floor raid",
+      label: "See Illfang in the film trailer",
+    },
     scene: {
       title: "Illfang the Kobold Lord",
       work: "Episode 2 · Beater",
@@ -77,12 +84,18 @@ export const floors: FloorRecord[] = [
   },
   {
     number: 5,
-    label: "The fifth-floor ruins",
+    label: "Fuscus’s chamber",
+    clip: {
+      id: "_JQy_lGsqlY",
+      start: 26,
+      title: "Scherzo of Deep Night · Fuscus",
+      label: "See Fuscus in the film trailer",
+    },
     scene: {
       title: "Fuscus the Vacant Colossus",
       work: "Progressive · Scherzo of Deep Night",
-      art: sitePath("/art/floors/fuscus"),
-      alt: "A stone fist rises from the blue-lit paving in front of Asuna.",
+      art: sitePath("/art/chamber/fuscus"),
+      alt: "Fuscus’s stone face hangs above blue channels in the floor. A great fist breaks through the paving to its left.",
       description:
         "The raiders search the chamber for a boss. The stone beneath their feet is part of it. Fuscus rises in pieces, scattering the party across the floor.",
       source: scherzo,
@@ -91,12 +104,12 @@ export const floors: FloorRecord[] = [
       "Asuna and Kirito’s party clears the floor and secures the guild flag. The two rival guilds are denied the prize that could have set them against each other.",
     spoilerScope: "Scherzo of Deep Night",
     asuna: {
-      title: "What Asuna overhears",
+      title: "Between the blue lines",
       work: "Progressive · Scherzo of Deep Night",
-      art: sitePath("/art/floors/asuna-fifth-floor"),
-      alt: "Argo points out a passage to Asuna among the broken arches of the fifth-floor ruins.",
+      art: sitePath("/art/chamber/fuscus-asuna"),
+      alt: "From behind Asuna’s rapier, blue lines lead across the stone floor towards Fuscus’s luminous eyes.",
       description:
-        "The television series skips this floor. In Scherzo, Asuna can turn to Argo for information. In the ruins she overhears a plot to turn two guilds against each other. Reaching the boss first becomes a way to stop a fight between players.",
+        "Asuna comes here after overhearing a plot to set two guilds against each other. With her rapier drawn, she has to watch the paving as well as the boss. One step across a blue line marks the stone beneath her feet.",
       source: scherzo,
       video: "ulYxPXqp13Q",
       videoLabel: "Watch the film trailer",

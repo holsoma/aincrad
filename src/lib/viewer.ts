@@ -7,7 +7,7 @@ export interface AincradViewer {
   readonly available: boolean;
   setFloor(floor: number | null): void;
   flyToFloor(floor: number, throughShell?: boolean): Promise<void>;
-  returnFromChamber(): void;
+  returnFromChamber(floor: number): void;
   setPresented(visible: boolean): void;
   zoom(direction: 1 | -1): void;
   setRotating(enabled: boolean): void;
@@ -413,16 +413,16 @@ function startRenderer(
   gsap.ticker.add(tick);
   return {
     setFloor,
-    returnFromChamber() {
+    returnFromChamber(floor) {
       camera.zoom = 1.5;
       camera.updateProjectionMatrix();
       pose(
-        floorRadius(1) + 0.17,
+        floorRadius(floor) + 0.17,
         Math.PI / 2,
         controls.getAzimuthalAngle(),
-        floorHeight(1) + 0.053,
+        floorHeight(floor) + 0.053,
       );
-      setFloor(1);
+      setFloor(floor);
     },
     flyToFloor(floor, throughShell) {
       return new Promise<void>((resolve) =>
@@ -592,10 +592,10 @@ export function mountViewer(container: HTMLElement): AincradViewer {
     },
     setFloor,
     setCutaway,
-    returnFromChamber() {
+    returnFromChamber(floor) {
       setCutaway(false);
-      selected = 1;
-      active?.returnFromChamber();
+      selected = floor;
+      active?.returnFromChamber(floor);
     },
     flyToFloor(floor, throughShell) {
       setCutaway(false);

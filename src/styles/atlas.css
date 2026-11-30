@@ -746,3 +746,9 @@ body:has(.screen-room[open]) {
     margin-top: 4px;
   }
 }
+.chamber-hint .fuscus-hint {
+  display: none;
+}
+.atlas[data-floor-number="5"] .chamber-hint .fuscus-hint {
+  display: inline;
+}

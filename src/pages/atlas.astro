@@ -149,6 +149,7 @@ const formatFloor = (n: number) => String(n).padStart(2, "0");
               <span class="keyboard-hint">WASD to walk</span>
               <span class="touch-hint">Hold ↑ to walk</span>
               <span>Drag to look</span>
+              <span class="fuscus-hint">Cross a blue line, then step aside</span>
               <span class="exit-hint">Leave through the arch</span>
             </p>
             <div class="walk-pad" role="group" aria-label="Walk and turn">
@@ -210,8 +211,7 @@ const formatFloor = (n: number) => String(n).padStart(2, "0");
           <article id="exterior" class="floor-record" data-record="0">
             <h2>The floating castle</h2>
             <p>
-              Enter Illfang’s chamber on floor 1, or choose another floor to
-              visit a scene from the anime.
+              Walk through the boss chambers on floors 1 and 5, or choose another floor to visit a scene from the anime.
             </p>
           </article>
           <article class="floor-record" data-record="section" hidden>
@@ -268,16 +268,15 @@ const formatFloor = (n: number) => String(n).padStart(2, "0");
                 <h2>{floor.scene.title}</h2>
                 <p>{floor.scene.description}</p>
                 <div class="scene-links">
-                  {floor.number === 1 && (
+                  {floor.clip && (
                     <a
                       class="screen-link"
-                      href="https://www.youtube.com/watch?v=h24YbwWGiF0&t=48s"
-                      data-video="h24YbwWGiF0"
-                      data-video-start="48"
-                      data-media-title="Aria of a Starless Night · First-floor raid"
+                      href={`https://www.youtube.com/watch?v=${floor.clip.id}&t=${floor.clip.start}s`}
+                      data-video={floor.clip.id}
+                      data-video-start={floor.clip.start}
+                      data-media-title={floor.clip.title}
                     >
-                      <span class="play-mark" aria-hidden="true"></span> See
-                      Illfang in the film trailer
+                      <span class="play-mark" aria-hidden="true"></span> {floor.clip.label}
                     </a>
                   )}
                   {floor.still && (
@@ -358,7 +357,7 @@ const formatFloor = (n: number) => String(n).padStart(2, "0");
       <p>
         Illfang’s appearance and the chamber light follow the first-floor raid
         in
-        <i>Aria of a Starless Night</i>. The model’s dimensions and stonework
+        <i>Aria of a Starless Night</i>. Fuscus’s detached head, stone fists and blue warning lines follow Asuna’s raid in <i>Scherzo of Deep Night</i>. The model’s dimensions and stonework
         are an interpretation. The illustrated scenes are original artwork. The
         anime stills and film clips come from the official publishers. The
         castle is a reconstruction of its hundred levels, iron shell and summit

@@ -20,6 +20,8 @@ The title is original vector lettering. The sloping crossbars of the two As echo
 
 ## Interaction
 
+On floor 5, a short flight of steps leads down to the blue channels in Fuscus’s chamber. The two film trailers show a detached stone head with concentric pink eyes, enormous limbs and parallel ribs turning into the ceiling. The walk reconstructs the blue phase of the raid. In Asuna’s view her rapier sits below the sightline to the head. A marked tile holds its position when she steps aside. The chamber dimensions and timing are interpretations. [Fuscus’s reveal](https://www.youtube.com/watch?v=_JQy_lGsqlY&t=26s) · [The chamber in the English trailer](https://www.youtube.com/watch?v=ulYxPXqp13Q&t=54s)
+
 For the first raid, the camera descends to floor 1 and crosses the dungeon threshold. The film shows Illfang in a wide stance with his bone axe raised, a buckler, a single gold shoulder guard and teal markings on the belly. Tall violet columns and bands of light at floor level separate his outline from the opalescent walls. The model takes these details from the opening phase of the raid. The layout and measurements are an original reconstruction. Reduced motion offers manual entry without the approach. [Aniplex’s Aria trailer, 0:48](https://www.youtube.com/watch?v=h24YbwWGiF0&t=48s)
 
 The red muzzle slopes from the blue-black brow to a narrow nose. Olive locks sweep back from the crown and hang lower along the nape. Three bands of colour separate light, half-tone and deep shadow on the figure. The upper lip casts a shadow over the canines as the jaw opens. [Aniplex’s battle close-up at 0:06](https://www.youtube.com/watch?v=FwW1ahAqNzg&t=6s)

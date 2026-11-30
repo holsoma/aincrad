@@ -68,11 +68,16 @@ let activePicture: HTMLPictureElement | undefined;
 let pendingPicture: HTMLPictureElement | undefined;
 let dissolve: Animation | undefined;
 let chamber: RaidChamber | undefined;
-let chamberUnavailable = false;
+let chamberFloor: number | undefined;
+let chamberAsuna = false;
+const unavailableFloors = new Set<number>();
 let reducedEntryChosen = false;
 
 function isBossChamber(state: Selection) {
-  return state.number === 1 && !state.asuna && !state.model;
+  return !state.model && hasChamber(state);
+}
+function hasChamber(state: Selection) {
+  return state.number === 5 || (state.number === 1 && !state.asuna);
 }
 
 function syncRecord() {
@@ -116,7 +121,7 @@ function syncSelection() {
   }
   surface.hidden = !current.floor;
   surfaceText.textContent = current.model
-    ? current.number === 1 && !current.asuna
+    ? hasChamber(current)
       ? "Enter chamber"
       : "Enter scene"
     : "Locate on castle";
@@ -133,7 +138,9 @@ function updateModelTools() {
       : "Still view";
   if (atlas.dataset.mode !== "model" || interactive) return;
   const number = current.model ? current.number : 0;
-  const path = number ? sitePath(`/art/model-${number}.webp`) : sitePath("/art/model.webp");
+  const path = number
+    ? sitePath(`/art/model-${number}.webp`)
+    : sitePath("/art/model.webp");
   if (poster.getAttribute("src") !== path) poster.src = path;
   poster.alt = number
     ? "A gold ring marks floor " + number + " on the exterior of Aincrad."
@@ -170,7 +177,7 @@ function showSurface(mode: "model" | "scene" | "chamber", entering = false) {
     !entering &&
     isBossChamber(current) &&
     motion.matches &&
-    !chamberUnavailable
+    !unavailableFloors.has(current.number)
   );
   studio.setAttribute("aria-busy", String(entering));
   viewer?.setPresented(model);
@@ -202,7 +209,7 @@ async function showModel(state: Selection, token: number, emerging: boolean) {
   showSurface("model");
   const model = await getViewer(token);
   if (token !== revision || !model) return;
-  if (emerging) model.returnFromChamber();
+  if (emerging) model.returnFromChamber(state.number);
   else if (state.number) model.setFloor(state.number);
   else model.reset();
 }
@@ -256,20 +263,35 @@ async function flyToFloor(number: number, token: number, throughShell = false) {
     await model.flyToFloor(number, throughShell);
 }
 
-async function prepareChamber(token: number) {
-  if (chamber) return chamber;
-  const { mountRaidChamber } = await import("./raid-chamber");
+async function prepareChamber(state: Selection, token: number) {
+  if (chamber && chamberFloor === state.number && chamberAsuna === state.asuna)
+    return chamber;
+  const [{ mountRaidChamber }, createRoom] = await Promise.all([
+    import("./raid-chamber"),
+    state.number === 5
+      ? import("./fuscus-room").then((module) => module.createFuscusRoom)
+      : import("./illfang-room").then((module) => module.createIllfangRoom),
+  ]);
   if (token !== revision) return;
+  chamber?.destroy();
+  chamberFloor = state.number;
+  chamberAsuna = state.asuna;
   chamber =
     mountRaidChamber(
       chamberMount,
+      createRoom,
+      state.asuna,
+      (message) => {
+        status.textContent = message;
+      },
       () => {
-        chamberUnavailable = true;
-        if (isBossChamber(current)) navigate(current, "replace");
+        unavailableFloors.add(state.number);
+        if (isBossChamber(current) && current.number === state.number)
+          navigate(current, "replace");
       },
       () => {
         if (isBossChamber(current)) {
-          navigate(selection(1, false, true), "push");
+          navigate(selection(current.number, current.asuna, true), "push");
           surface.focus({ preventScroll: true });
         }
       },
@@ -284,17 +306,28 @@ async function showChamber(
   animate: boolean,
 ) {
   const selectionFocus = document.activeElement;
-  showSurface(fly || atlas.dataset.mode === "model" ? "model" : "scene", true);
-  status.textContent = "Entering Illfang’s chamber.";
+  const sameRoom =
+    atlas.dataset.mode === "chamber" && chamberFloor === state.number;
+  showSurface(
+    sameRoom
+      ? "chamber"
+      : fly || atlas.dataset.mode === "model"
+        ? "model"
+        : "scene",
+    true,
+  );
+  const roomName =
+    state.number === 5 ? "Fuscus’s chamber" : "Illfang’s chamber";
+  status.textContent = "Entering " + roomName + ".";
   try {
     const [room] = await Promise.all([
-      prepareChamber(token),
-      fly ? flyToFloor(1, token, true) : Promise.resolve(),
+      prepareChamber(state, token),
+      fly ? flyToFloor(state.number, token, true) : Promise.resolve(),
     ]);
     if (token !== revision) return;
     if (!room) throw new Error("3D chamber unavailable");
     showSurface("chamber", true);
-    const opening = animate && !motion.matches;
+    const opening = animate && !motion.matches && !sameRoom;
     document.dispatchEvent(
       new CustomEvent("aincrad:threshold", {
         detail: { inside: true, opening },
@@ -314,10 +347,12 @@ async function showChamber(
       canvas?.focus({ preventScroll: true });
     }
     status.textContent =
-      "Inside Illfang’s chamber. Walk with the arrow keys or WASD. Drag to look or use Q and E to turn.";
+      "Inside " +
+      roomName +
+      ". Walk with the arrow keys or WASD. Drag to look or use Q and E to turn.";
   } catch {
     if (token !== revision) return;
-    chamberUnavailable = true;
+    unavailableFloors.add(state.number);
     chamber?.destroy();
     chamber = undefined;
     await showScene(state, token, false, false);
@@ -349,7 +384,7 @@ async function showScene(
       ? "3D reconstruction"
       : "Original illustration";
     revealPicture(picture, animate);
-    if (isBossChamber(state) && chamberUnavailable) {
+    if (isBossChamber(state) && unavailableFloors.has(state.number)) {
       status.classList.remove("sr-only");
       status.textContent = "3D is unavailable. Showing a still of the chamber.";
     } else
@@ -380,6 +415,7 @@ function navigate(next: Selection, change: Change) {
   pendingPicture = undefined;
   dissolve?.cancel();
   dissolve = undefined;
+  if (next.number !== current.number) reducedEntryChosen = false;
   current = next;
   status.classList.add("sr-only");
   status.textContent = "";
@@ -389,11 +425,13 @@ function navigate(next: Selection, change: Change) {
     void showModel(
       next,
       token,
-      animate && next.number === 1 && atlas.dataset.mode === "chamber",
+      animate &&
+        next.number === chamberFloor &&
+        atlas.dataset.mode === "chamber",
     );
   else if (
     isBossChamber(next) &&
-    !chamberUnavailable &&
+    !unavailableFloors.has(next.number) &&
     (!motion.matches || reducedEntryChosen)
   )
     void showChamber(
