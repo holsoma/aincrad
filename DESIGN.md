@@ -20,7 +20,9 @@ The title is original vector lettering. The sloping crossbars of the two As echo
 
 ## Interaction
 
-For the first raid, the camera descends to floor 1, meets the rim of the castle at eye level and crosses the dungeon threshold. The doors open onto Illfang with an axe and buckler. The visitor can walk around him and turn back towards the entrance. The chamber and its furnishings are an original reconstruction of the encounter in episode 2. Reduced motion offers manual entry without the approach.
+For the first raid, the camera descends to floor 1 and crosses the dungeon threshold. The film shows Illfang in a wide stance with his bone axe raised, a buckler, a single gold shoulder guard and teal markings on the belly. Tall violet columns and bands of light at floor level separate his outline from the opalescent walls. The model takes these details from the opening phase of the raid. The layout and measurements are an original reconstruction. Reduced motion offers manual entry without the approach. [Aniplex’s Aria trailer, 0:48](https://www.youtube.com/watch?v=h24YbwWGiF0&t=48s)
+
+Lenis eases wheel movement on the atlas and Chronicle, brings a floor scene back into sight when selected from below and carries the reader to a chosen year. On the Chronicle the town image recedes slightly as the text scrolls past. Mouse wheel zoom belongs to the castle viewer, touch panning stays native, and reduced motion uses the browser’s own scrolling.
 
 The cover has one entry action and three named locations. The selected image crossfades when a new location is chosen. The entry action advances the camera towards that location. Small pointer and idle movements share one clock. A reduced-motion preference disables the camera movements and image transitions.
 

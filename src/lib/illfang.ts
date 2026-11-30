@@ -1,16 +1,16 @@
 import * as THREE from "three";
+import { createIllfangAnatomy } from "./illfang-anatomy";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 type Point = [number, number, number];
 type Section = [x: number, y: number, z: number, width: number, depth: number];
 type Surface = "hide" | "metal" | "eye";
 
-const red = 0x963f32;
-const darkRed = 0x74342f;
-const leather = 0x49332f;
+const red = 0x9e3e46;
+const darkRed = 0x642d39;
 const binding = 0x271e25;
-const brass = 0xbb9162;
-const bone = 0xead3a1;
+const brass = 0xb1914b;
+const bone = 0xebd598;
 
 /** Elliptical sections follow the spine of a limb. Coordinates are in metres. */
 function sweep(sections: Section[], sides = 12) {
@@ -63,22 +63,6 @@ function sweep(sections: Section[], sides = 12) {
   return mesh;
 }
 
-function bladeProfile(points: number[][], thickness: number, bevel: number) {
-  const shape = new THREE.Shape();
-  points.forEach(([x, y], i) => (i ? shape.lineTo(x, y) : shape.moveTo(x, y)));
-  shape.closePath();
-  const result = new THREE.ExtrudeGeometry(shape, {
-    depth: thickness,
-    bevelEnabled: true,
-    bevelSegments: 1,
-    steps: 1,
-    bevelThickness: bevel,
-    bevelSize: bevel,
-    curveSegments: 1,
-  });
-  return result.translate(0, 0, -thickness / 2);
-}
-
 /** Build a posed figure with separate moving parts. Geometry is batched by material per joint. */
 export function createIllfang() {
   const group = new THREE.Group();
@@ -97,8 +81,8 @@ export function createIllfang() {
     }),
     eye: new THREE.MeshStandardMaterial({
       vertexColors: true,
-      emissive: 0xff8a19,
-      emissiveIntensity: 0.9,
+      emissive: 0xed3f43,
+      emissiveIntensity: 0.65,
       roughness: 0.32,
     }),
   };
@@ -128,7 +112,7 @@ export function createIllfang() {
     const normals = geometry.getAttribute("normal");
     const colours: number[] = [];
     const tint = new THREE.Color(colour);
-    const skin = colour === red || colour === darkRed || colour === 0xbd573d;
+    const skin = colour === red || colour === darkRed || colour === 0xa94146;
     for (let i = 0; i < positions.count; i++) {
       const x = positions.getX(i),
         y = positions.getY(i),
@@ -182,21 +166,6 @@ export function createIllfang() {
       .translate(...p);
     add(parent, geo, colour, surface);
   }
-  function plate(
-    parent: THREE.Group,
-    colour: number,
-    points: number[][],
-    z: number,
-    thick: number,
-    surface: Surface = "metal",
-  ) {
-    add(
-      parent,
-      bladeProfile(points, thick, 0.012).translate(0, 0, z),
-      colour,
-      surface,
-    );
-  }
   function strap(
     parent: THREE.Group,
     points: Point[],
@@ -222,45 +191,21 @@ export function createIllfang() {
     add(parent, geo, colour);
   }
 
-  // Bent knees and raised hocks keep the feet planted under the weight of the chest.
+  const anatomy = createIllfangAnatomy();
+  group.add(anatomy.legs);
   for (const side of [-1, 1]) {
-    const z = side < 0 ? 0.29 : -0.2;
-    form(
-      group,
-      red,
-      [
-        [side * 0.46, 2.31, -0.03, 0.35, 0.36],
-        [side * 0.65, 1.99, 0.02, 0.45, 0.44],
-        [side * 0.83, 1.64, 0.14 + z, 0.4, 0.37],
-        [side * 0.94, 1.31, 0.22 + z, 0.26, 0.26],
-        [side * 0.98, 1.06, 0.03 + z, 0.28, 0.26],
-        [side * 1.01, 0.72, -0.16 + z, 0.19, 0.2],
-        [side * 1.04, 0.38, -0.06 + z, 0.17, 0.18],
-        [side * 1.09, 0.19, 0.1 + z, 0.23, 0.19],
-      ],
-      16,
-    );
-    form(group, leather, [
-      [side * 1.01, 0.69, -0.16 + z, 0.207, 0.213],
-      [side * 1.04, 0.4, -0.07 + z, 0.201, 0.204],
-    ]);
-    for (const dy of [0, 0.18])
-      form(group, binding, [
-        [side * 1.03, 0.43 + dy, -0.07 + z - dy * 0.3, 0.211, 0.211],
-        [side * 1.03, 0.48 + dy, -0.085 + z - dy * 0.3, 0.21, 0.214],
-      ]);
-    oval(group, red, [side * 1.09, 0.19, z + 0.16], [0.295, 0.19, 0.39]);
+    const lead = side < 0 ? 0.48 : -0.18;
     for (let t = -1; t <= 1; t++) {
-      const x = side * 1.09 + t * 0.178,
-        toeZ = z + 0.41 - Math.abs(t) * 0.055;
-      oval(group, darkRed, [x, 0.128, toeZ], [0.123, 0.118, 0.215]);
+      const x = side * 1.6 + t * 0.17,
+        toeZ = lead + 0.45 - Math.abs(t) * 0.05;
+
       form(
         group,
         bone,
         [
-          [x, 0.14, toeZ + 0.1, 0.083, 0.081],
-          [x, 0.115, toeZ + 0.2, 0.069, 0.055],
-          [x + t * 0.026, 0.046, toeZ + 0.32, 0.006, 0.006],
+          [x, 0.148, toeZ + 0.07, 0.077, 0.08],
+          [x, 0.12, toeZ + 0.19, 0.056, 0.052],
+          [x + t * 0.025, 0.035, toeZ + 0.31, 0.005, 0.005],
         ],
         9,
       );
@@ -283,205 +228,65 @@ export function createIllfang() {
     14,
   );
   const spine = joint(group, "Chest");
-  const trunkSections: Section[] = [
-    [0, 1.86, -0.065, 0.54, 0.43],
-    [0, 2.13, -0.04, 0.69, 0.5],
-    [0, 2.39, -0.015, 0.75, 0.56],
-    [0, 2.67, 0.025, 0.8, 0.61],
-    [0, 2.94, 0.045, 0.85, 0.62],
-    [0, 3.14, 0.03, 0.97, 0.6],
-    [0, 3.27, 0.02, 1.06, 0.57],
-    [0, 3.38, 0.02, 1.14, 0.64],
-    [0, 3.53, 0.0, 1.22, 0.665],
-    [0, 3.69, -0.015, 1.21, 0.64],
-    [0, 3.88, -0.045, 1.03, 0.54],
-    [0, 4.02, -0.075, 0.72, 0.42],
-    [0, 4.19, -0.035, 0.4, 0.34],
-  ];
-  const trunk = sweep(trunkSections, 40);
-  const vertices = trunk.getAttribute("position");
-  function muscleDepth(x: number, y: number) {
-    const px = (Math.abs(x) - 0.44) / 0.33,
-      py = (y - 3.54) / 0.22;
-    const belly = (y - 2.72) / 0.32;
-    return (
-      0.148 * Math.exp(-px * px - py * py) +
-      0.052 * Math.exp(-x * x * 5 - belly * belly)
-    );
-  }
-  for (let i = 0; i < vertices.count; i++) {
-    const x = vertices.getX(i),
-      y = vertices.getY(i),
-      z = vertices.getZ(i);
-    if (z > 0.1)
-      vertices.setZ(i, z + muscleDepth(x, y) * Math.min(1, (z - 0.1) * 5));
-    if (z < -0.2)
-      vertices.setZ(
-        i,
-        z -
-          0.107 *
-            Math.exp(
-              -((Math.abs(x) - 0.48) ** 2) / 0.18 - (y - 3.65) ** 2 / 0.17,
-            ),
-      );
-  }
-  trunk.computeVertexNormals();
-  add(spine, trunk, red);
-  function chestFront(x: number, y: number) {
-    const hi = trunkSections.findIndex((section) => section[1] >= y);
-    const a = trunkSections[Math.max(0, hi - 1)],
-      b = trunkSections[Math.max(0, hi)];
-    const t = a === b ? 0 : (y - a[1]) / (b[1] - a[1]);
-    const r = THREE.MathUtils.lerp(a[3], b[3], t),
-      d = THREE.MathUtils.lerp(a[4], b[4], t);
-    const z =
-      THREE.MathUtils.lerp(a[2], b[2], t) +
-      d * Math.sqrt(Math.max(0, 1 - (x / r) ** 2));
-    return (
-      z + muscleDepth(x, y) * Math.min(1, Math.max(0, (z - 0.1) * 5)) + 0.043
-    );
-  }
-  for (const s of [-1, 1]) {
-    const cross: Point[] = [];
-    for (let i = 0; i <= 20; i++) {
-      const t = i / 20,
-        x = s * (0.72 - 1.48 * t),
-        y = 3.91 - 1.11 * t;
-      cross.push([x, y, chestFront(x, y) + (s > 0 ? 0.012 : 0)]);
-    }
-    strap(spine, cross, 0.205, leather);
-    strap(
-      spine,
-      cross.map(([x, y, z]) => [x + s * 0.039, y - 0.027, z + 0.01]),
-      0.014,
-      0x906d53,
-    );
-    strap(
-      spine,
-      [
-        [s * 0.72, 3.91, chestFront(s * 0.72, 3.91)],
-        [s * 0.71, 3.985, 0.09],
-        [s * 0.68, 3.99, -0.17],
-        [s * 0.56, 3.81, -0.52],
-        [s * 0.35, 3.64, -0.61],
-        [s * 0.15, 3.46, -0.635],
-        [s * -0.3, 3.14, -0.58],
-        [s * -0.65, 2.9, -0.4],
-        [s * -0.76, 2.8, 0],
-      ],
-      0.198,
-      leather,
-    );
-    for (const i of [2, 5, 8]) {
-      const [x, y, z] = cross[i];
-      oval(
-        spine,
-        brass,
-        [x, y, z + 0.014],
-        [0.032, 0.032, 0.018],
-        [0, 0, 0],
-        "metal",
-      );
-    }
-  }
-  const bossZ = chestFront(0, 3.37) + 0.026;
-  oval(
-    spine,
-    brass,
-    [0, 3.37, bossZ],
-    [0.225, 0.224, 0.062],
-    [0, 0, 0],
-    "metal",
-  );
-  oval(
-    spine,
-    0x534c4c,
-    [0, 3.37, bossZ + 0.045],
-    [0.169, 0.168, 0.046],
-    [0, 0, 0],
-    "metal",
-  );
-  oval(
-    spine,
-    brass,
-    [0, 3.37, bossZ + 0.086],
-    [0.044, 0.044, 0.022],
-    [0, 0, 0],
-    "metal",
-  );
-
-  // Sewn panels overlap at the waist. Each hem has a different cut and folded edge.
-  const skirtPanels = 12;
-  for (let panel = 0; panel < skirtPanels; panel++) {
-    const angle = (panel / skirtPanels) * Math.PI * 2;
-    const front = Math.max(0, Math.cos(angle));
-    const yHem = 1.31 - 0.4 * front + 0.16 * Math.sin(panel * 1.8);
-    const pos: number[] = [],
-      index: number[] = [];
-    for (let row = 0; row < 3; row++)
-      for (let j = 0; j < 5; j++) {
-        const a = angle + (j - 2) * 0.142;
-        const fold = [0.01, 0.054, -0.034, 0.045, 0.007][j] * (row / 2);
-        const width = [0.68, 0.79, 0.91][row] + fold;
-        const deep = [0.53, 0.59, 0.66][row] + fold;
-        const rag = [0.13, 0.13, 0, 0.1, 0.05][j];
-        pos.push(
-          Math.sin(a) * width,
-          [2.25, 1.76, yHem + rag][row],
-          Math.cos(a) * deep,
-        );
-        if (row && j) {
-          const k = row * 5 + j;
-          index.push(k - 6, k - 1, k - 5, k - 5, k - 1, k);
+  spine.add(anatomy.torso);
+  // The sash gathers into two long, overlapping folds between the spread legs.
+  for (const face of [-1, 1]) {
+    const positions: number[] = [],
+      indices: number[] = [];
+    for (let j = 0; j <= 6; j++)
+      for (let i = 0; i <= 10; i++) {
+        const u = i / 5 - 1,
+          v = j / 6,
+          width = 0.61 - 0.25 * v;
+        const x = u * width - 0.16 * v * v;
+        const y = 2.18 - v * (1.22 - 0.39 * u * u + 0.07 * Math.sin(4.8 * u));
+        const z =
+          face *
+            (0.6 +
+              0.075 * v +
+              0.072 * Math.cos(u * 11 + 0.5 * v) * v -
+              0.14 * u * u) +
+          0.07 * v;
+        positions.push(x, y, z);
+        if (j && i) {
+          const k = j * 11 + i;
+          indices.push(k - 12, k - 1, k - 11, k - 11, k - 1, k);
         }
       }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    geo.setIndex(index);
-    geo.computeVertexNormals();
-    add(group, geo, [0x553553, 0x482c48, 0x623e5d, 0x493047][panel % 4]);
+    const cloth = new THREE.BufferGeometry();
+    cloth.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(positions, 3),
+    );
+    cloth.setIndex(indices);
+    cloth.computeVertexNormals();
+    add(group, cloth, 0x392538);
   }
   form(
-    spine,
-    leather,
+    group,
+    0x332235,
     [
-      [0, 2.12, 0, 0.733, 0.566],
-      [0, 2.18, 0, 0.746, 0.587],
-      [0, 2.34, 0, 0.745, 0.58],
-      [0, 2.37, 0, 0.728, 0.564],
+      [0, 1.92, -0.07, 0.85, 0.56],
+      [0, 2.0, -0.07, 0.9, 0.6],
+      [0, 2.12, -0.07, 0.86, 0.59],
+      [0, 2.18, -0.07, 0.82, 0.56],
     ],
-    24,
+    32,
   );
-  for (const s of [-1, 1]) {
-    oval(
-      spine,
-      brass,
-      [s * 0.5, 2.24, 0.438],
-      [0.103, 0.111, 0.045],
-      [0, s * 0.55, 0],
-      "metal",
+  for (const side of [-1, 1])
+    strap(
+      group,
+      [
+        [side * 0.81, 2.14, 0.04],
+        [side * 0.65, 2.06, 0.34],
+        [side * 0.39, 2.03, 0.5],
+        [side * 0.06, 1.96, 0.55],
+      ],
+      0.045,
+      0x584151,
     );
-    oval(
-      spine,
-      binding,
-      [s * 0.5, 2.24, 0.464],
-      [0.059, 0.066, 0.038],
-      [0, s * 0.55, 0],
-      "metal",
-    );
-  }
-  oval(
-    spine,
-    brass,
-    [0, 2.25, 0.58],
-    [0.143, 0.135, 0.043],
-    [0, 0, 0],
-    "metal",
-  );
-  oval(spine, leather, [0, 2.25, 0.609], [0.091, 0.087, 0.03]);
-
-  const head = joint(spine, "Head", [0, 4.07, 0.1]);
-  head.scale.set(1.13, 1.1, 1.15);
+  const head = joint(spine, "Head", [0, 3.98, 0.15]);
+  head.scale.set(1.08, 1.12, 1.35);
   form(
     head,
     red,
@@ -502,20 +307,20 @@ export function createIllfang() {
       [
         [s * 0.28, 0.53, -0.12, 0.156, 0.128],
         [s * 0.35, 0.7, -0.17, 0.162, 0.102],
-        [s * 0.414, 0.9, -0.198, 0.1, 0.069],
-        [s * 0.48, 1.1, -0.24, 0.034, 0.034],
-        [s * 0.492, 1.17, -0.26, 0.005, 0.008],
+        [s * 0.48, 0.78, -0.206, 0.1, 0.069],
+        [s * 0.55, 0.88, -0.29, 0.034, 0.034],
+        [s * 0.595, 0.96, -0.34, 0.005, 0.008],
       ],
       10,
     );
     form(
       head,
-      0xd27664,
+      0x803f44,
       [
         [s * 0.32, 0.65, -0.058, 0.085, 0.027],
         [s * 0.383, 0.8, -0.086, 0.082, 0.022],
-        [s * 0.437, 0.98, -0.152, 0.032, 0.013],
-        [s * 0.465, 1.07, -0.2, 0.003, 0.003],
+        [s * 0.49, 0.84, -0.21, 0.032, 0.013],
+        [s * 0.54, 0.9, -0.27, 0.003, 0.003],
       ],
       8,
     );
@@ -541,7 +346,7 @@ export function createIllfang() {
     );
     oval(
       head,
-      0xffc64e,
+      0xf15a42,
       [s * 0.322, 0.425, 0.259],
       [0.137, 0.055, 0.063],
       [0, s * 0.68, s * 0.18],
@@ -595,7 +400,7 @@ export function createIllfang() {
   oval(jaw, 0x925259, [0, 0.174, 0.434], [0.163, 0.042, 0.203]);
   form(
     head,
-    0xbd573d,
+    0xa94146,
     [
       [0, 0.381, 0.14, 0.336, 0.2],
       [0, 0.345, 0.32, 0.305, 0.17],
@@ -607,7 +412,7 @@ export function createIllfang() {
   );
   form(
     head,
-    0x49312e,
+    0x482c35,
     [
       [0, 0.361, 0.682, 0.153, 0.062],
       [0, 0.363, 0.731, 0.178, 0.07],
@@ -626,7 +431,7 @@ export function createIllfang() {
     );
     for (const z of [0.34, 0.452, 0.595]) {
       const x = s * (0.3 - (z - 0.34) * 0.25);
-      const size = z > 0.5 ? 0.195 : 0.094;
+      const size = z > 0.5 ? 0.243 : 0.127;
       form(
         head,
         bone,
@@ -649,6 +454,29 @@ export function createIllfang() {
       8,
     );
   }
+  for (const x of [-0.14, -0.054, 0.054, 0.14]) {
+    const z = 0.703 - Math.abs(x) * 0.18;
+    form(
+      head,
+      bone,
+      [
+        [x, 0.273, z, 0.048, 0.052],
+        [x, 0.226, z + 0.007, 0.044, 0.039],
+        [x * 0.95, 0.164 + Math.abs(x) * 0.1, z - 0.008, 0.011, 0.016],
+      ],
+      9,
+    );
+    form(
+      jaw,
+      bone,
+      [
+        [x, 0.151, z - 0.02, 0.034, 0.035],
+        [x, 0.19, z - 0.014, 0.03, 0.026],
+        [x * 0.97, 0.217, z - 0.013, 0.006, 0.01],
+      ],
+      8,
+    );
+  }
   for (let i = 0; i < 6; i++) {
     const y = 0.62 - i * 0.113,
       z = -0.21 - i * 0.022;
@@ -664,74 +492,282 @@ export function createIllfang() {
     );
   }
 
-  const shoulders: THREE.Group[] = [];
-  for (const s of [-1, 1]) {
-    const arm = joint(spine, s < 0 ? "Axe arm" : "Shield arm", [
-      s * 0.91,
-      3.72,
-      0,
-    ]);
-    shoulders.push(arm);
-    const elbowZ = s < 0 ? 0.05 : -0.05,
-      handZ = s < 0 ? 0.4 : 0.55;
-    form(
-      arm,
-      red,
-      [
-        [s * -0.23, 0.03, -0.025, 0.25, 0.28],
-        [s * -0.09, 0.09, -0.018, 0.32, 0.335],
-        [s * 0.035, 0.076, -0.011, 0.37, 0.36],
-        [s * 0.15, -0.036, -0.004, 0.366, 0.355],
-        [s * 0.25, -0.25, 0.01, 0.31, 0.29],
-        [s * 0.34, -0.47, 0.055, 0.29, 0.285],
-        [s * 0.42, -0.68, elbowZ, 0.228, 0.21],
-        [s * 0.48, -0.85, 0.11, 0.253, 0.25],
-        [s * 0.55, -1.1, handZ - 0.16, 0.205, 0.205],
-        [s * 0.61, -1.35, handZ - 0.04, 0.139, 0.141],
-      ],
-      14,
-    );
-    form(arm, leather, [
-      [s * 0.49, -0.87, 0.14, 0.266, 0.246],
-      [s * 0.53, -1.025, handZ - 0.2, 0.238, 0.233],
-      [s * 0.6, -1.31, handZ - 0.066, 0.176, 0.17],
-    ]);
-    for (const t of [0, 1]) {
-      const x = s * (0.493 + t * 0.101),
-        y = -0.892 - t * 0.368,
-        z = 0.148 + t * (handZ - 0.217);
-      form(
-        arm,
-        brass,
+  // Folded, overhanging locks break the outline from the nape to the shoulder blades.
+  function furLock(
+    root: Point,
+    tip: Point,
+    width: number,
+    thick: number,
+    shade: number,
+  ) {
+    const [x, y, z] = root,
+      [tx, ty, tz] = tip;
+    const angle = Math.atan2(x, z + 0.15);
+    const dx = Math.cos(angle),
+      dz = -Math.sin(angle);
+    const ox = Math.sin(angle),
+      oz = Math.cos(angle);
+    const vertices: number[] = [],
+      indices: number[] = [];
+    for (const [t, w] of [
+      [0, 0.55],
+      [0.29, 1],
+      [0.64, 0.79],
+      [0.84, 0.4],
+      [1, 0.012],
+    ]) {
+      const bend = Math.sin(t * Math.PI);
+      const cx = x + (tx - x) * t + ox * bend * 0.066,
+        cy = y + (ty - y) * t + bend * 0.085,
+        cz = z + (tz - z) * t + oz * bend * 0.06;
+      for (const [across, ridge] of [
+        [-1, 0],
+        [-0.17, 0.92],
+        [1, 0.03],
+        [0.1, -0.28],
+      ]) {
+        vertices.push(
+          cx + width * w * across * dx + ox * thick * ridge * w,
+          cy + 0.018 * across * w,
+          cz + width * w * across * dz + oz * thick * ridge * w,
+        );
+      }
+    }
+    for (let j = 0; j < 4; j++)
+      for (let k = 0; k < 4; k++) {
+        const a = j * 4 + k,
+          b = j * 4 + ((k + 1) % 4);
+        indices.push(a, b, b + 4, a, b + 4, a + 4);
+      }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+    g.setIndex(indices);
+    const planes = g.toNonIndexed();
+    planes.computeVertexNormals();
+    g.dispose();
+    add(head, planes, shade);
+  }
+  const coat = [0x37362b, 0x55522f, 0x716e3e, 0x392f28, 0x79743e, 0x5b4e30];
+  form(
+    head,
+    0x45402c,
+    [
+      [0, 0.79, -0.26, 0.26, 0.22],
+      [0, 0.64, -0.28, 0.46, 0.37],
+      [0, 0.39, -0.27, 0.56, 0.41],
+      [0, 0.1, -0.34, 0.65, 0.41],
+      [0, -0.22, -0.41, 0.68, 0.34],
+      [0, -0.49, -0.51, 0.44, 0.16],
+    ],
+    20,
+  );
+  for (let tier = 0; tier < 3; tier++)
+    for (let i = 0; i <= 14; i++) {
+      const a =
+        0.98 +
+        ((Math.PI * 2 - 1.96) * i) / 14 +
+        0.045 * Math.sin(i * 4.7 + tier);
+      const rx = Math.sin(a),
+        rz = Math.cos(a),
+        n = Math.sin(i * 19.41 + tier * 4.8);
+      const y = 0.51 - tier * 0.27,
+        spread = 0.78 + tier * 0.147;
+      if (tier > 0 && rz > 0.13) continue;
+      furLock(
+        [rx * 0.32, y, rz * 0.24 - 0.09],
         [
-          [x, y, z, 0.266 - t * 0.073, 0.246 - t * 0.065],
-          [
-            x + s * 0.014,
-            y - 0.048,
-            z + 0.019,
-            0.263 - t * 0.073,
-            0.247 - t * 0.067,
-          ],
+          rx * (spread + 0.11 * n),
+          y - 0.63 - 0.14 * n,
+          rz * (0.65 + tier * 0.15) - 0.3 - tier * 0.12,
         ],
-        12,
-        "metal",
+        0.19 + 0.028 * n,
+        0.09,
+        coat[(i + 2 * tier) % coat.length],
       );
     }
-    oval(arm, darkRed, [s * 0.63, -1.427, handZ], [0.196, 0.214, 0.18]);
-    for (let f = 0; f < 4; f++)
-      oval(
-        arm,
-        red,
-        [s * (0.49 + 0.084 * f), -1.46 + f * 0.014, handZ + 0.115],
-        [0.057, 0.117, 0.072],
-        [0, s * 0.16, s * 0.14],
+  for (let j = 0; j < 2; j++)
+    for (let i = -5; i <= 5; i++) {
+      const u = i / 5,
+        lift = 1 - Math.abs(u) * 0.44;
+      furLock(
+        [u * 0.36, 0.44 + j * 0.11, -0.085 - j * 0.11],
+        [
+          u * (0.81 + 0.09 * j),
+          0.63 + 0.52 * lift - 0.17 * j + 0.046 * Math.cos(i * 4.3),
+          -0.71 - 0.15 * j - 0.17 * lift,
+        ],
+        0.17,
+        0.108,
+        coat[(i + 5 + 3 * j) % 6],
+      );
+    }
+  // A tapering forehead blaze runs between the eyes, under the darker fur line.
+  form(
+    head,
+    0x30303a,
+    [
+      [0, 0.32, 0.4, 0.038, 0.035],
+      [0, 0.43, 0.338, 0.16, 0.06],
+      [0, 0.55, 0.248, 0.25, 0.075],
+      [0, 0.68, 0.09, 0.26, 0.1],
+      [0, 0.73, -0.08, 0.19, 0.065],
+    ],
+    14,
+  );
+  for (const side of [-1, 1]) {
+    form(
+      head,
+      0x393739,
+      [
+        [side * 0.1, 0.46, 0.34, 0.043, 0.043],
+        [side * 0.27, 0.51, 0.271, 0.062, 0.06],
+        [side * 0.4, 0.53, 0.125, 0.055, 0.049],
+        [side * 0.45, 0.5, 0.035, 0.017, 0.026],
+      ],
+      10,
+    );
+    for (let i = 0; i < 4; i++)
+      furLock(
+        [side * (0.28 + i * 0.027), 0.41 - i * 0.08, 0.14],
+        [side * (0.52 + i * 0.038), 0.16 - i * 0.16, -0.12 - i * 0.038],
+        0.088,
+        0.06,
+        coat[(i + 2) % 6],
       );
   }
 
-  // The right hand carries the axe. Its bone edge has a separate bevel and binding.
-  const axe = joint(shoulders[0], "Bone axe", [-0.63, -1.42, 0.375]);
-  axe.rotation.set(-0.1, 0.08, 2.14);
-  axe.scale.set(-1.43, 1.16, 1.1);
+  const wrists: THREE.Group[] = [];
+  for (const side of [-1, 1]) {
+    const lift = side < 0 ? 0 : 0.13;
+    form(
+      spine,
+      0x382830,
+      [
+        [side * 1.97, 2.79 + lift, 0.23, 0.285, 0.255],
+        [side * 2.05, 2.91 + lift, 0.4, 0.27, 0.24],
+        [side * 2.18, 3.1 + lift, 0.64, 0.202, 0.19],
+      ],
+      16,
+    );
+    form(
+      spine,
+      0x38566a,
+      [
+        [side * 2.14, 3.05 + lift, 0.57, 0.225, 0.205],
+        [side * 2.21, 3.15 + lift, 0.68, 0.202, 0.19],
+      ],
+      16,
+      "metal",
+    );
+    const hand = joint(spine, side < 0 ? "Axe grip" : "Buckler grip", [
+      side * 2.2,
+      3.17 + lift,
+      0.69,
+    ]);
+    wrists.push(hand);
+    oval(
+      hand,
+      darkRed,
+      [0, 0.015, 0.03],
+      [0.215, 0.253, 0.204],
+      [-0.26, 0, side * 0.1],
+    );
+    for (let f = 0; f < 4; f++) {
+      const y = -0.143 + f * 0.09;
+      form(
+        hand,
+        red,
+        [
+          [side * 0.12, y, -0.02, 0.066, 0.066],
+          [side * 0.156, y + 0.005, 0.105, 0.073, 0.074],
+          [side * 0.086, y + 0.027, 0.202, 0.068, 0.07],
+          [-side * 0.032, y + 0.026, 0.207, 0.055, 0.056],
+          [-side * 0.08, y + 0.019, 0.157, 0.038, 0.043],
+        ],
+        9,
+      );
+    }
+    form(
+      hand,
+      darkRed,
+      [
+        [-side * 0.12, 0.18, 0.016, 0.082, 0.085],
+        [-side * 0.17, 0.151, 0.122, 0.082, 0.07],
+        [-side * 0.092, 0.082, 0.222, 0.065, 0.064],
+        [side * 0.066, 0.092, 0.233, 0.048, 0.05],
+      ],
+      10,
+    );
+  }
+  // Single upswept gold pauldron on the buckler side.
+  const guard = joint(spine, "Gilded pauldron", [1.34, 3.66, -0.045]);
+  guard.rotation.z = -0.23;
+  // Horizontal sections keep the burnished lower lip level while the outer
+  // corner curls up. This is a single beaten plate with an exposed dark lining.
+  const armourRows = [
+    [-0.14, -0.04, 0.52, 0.5],
+    [-0.08, -0.015, 0.625, 0.568],
+    [-0.014, 0, 0.633, 0.577],
+    [0.032, 0.014, 0.595, 0.55],
+    [0.145, 0.09, 0.515, 0.49],
+    [0.265, 0.17, 0.387, 0.36],
+    [0.355, 0.268, 0.273, 0.252],
+    [0.455, 0.359, 0.163, 0.145],
+    [0.575, 0.408, 0.078, 0.067],
+    [0.687, 0.425, 0.009, 0.012],
+  ];
+  const pauldronPositions: number[] = [],
+    pauldronColors: number[] = [];
+  function platePoint(row: number, a: number) {
+    const [y, x, w, d] = armourRows[row];
+    return [
+      x + w * Math.cos(a),
+      y + 0.07 * Math.cos(a),
+      -0.22 * Math.max(0, y) + d * Math.sin(a),
+    ];
+  }
+  for (let j = 1; j < armourRows.length; j++)
+    for (let i = 0; i < 32; i++) {
+      const a = (i * Math.PI) / 16,
+        b = ((i + 1) * Math.PI) / 16;
+      const tl = platePoint(j, a),
+        tr = platePoint(j, b),
+        bl = platePoint(j - 1, a),
+        br = platePoint(j - 1, b);
+      const paint =
+        j === 1
+          ? 0x574226
+          : j === 2
+            ? 0xddbc6b
+            : j === 3
+              ? 0x87692e
+              : j === 4
+                ? 0xc8a347
+                : 0xd1ad55;
+      const tint = new THREE.Color(paint).multiplyScalar(
+        0.85 + 0.15 * Math.cos(a + 0.7),
+      );
+      for (const v of [bl, tl, br, br, tl, tr]) {
+        pauldronPositions.push(...v);
+        pauldronColors.push(tint.r, tint.g, tint.b);
+      }
+    }
+  const shell = new THREE.BufferGeometry();
+  shell.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(pauldronPositions, 3),
+  );
+  shell.setAttribute(
+    "color",
+    new THREE.Float32BufferAttribute(pauldronColors, 3),
+  );
+  shell.computeVertexNormals();
+  const armour = new THREE.Mesh(shell, surfaces.metal);
+  armour.castShadow = armour.receiveShadow = true;
+  guard.add(armour);
+  const axe = joint(wrists[0], "Raised bone axe", [0, -0.05, 0.075]);
+  axe.rotation.set(-0.14, -0.51, 0.4);
+  axe.scale.set(-1.19, 1.7, 1.12);
   form(
     axe,
     0x674839,
@@ -756,62 +792,79 @@ export function createIllfang() {
       10,
     );
   }
-  plate(
-    axe,
-    0x95826b,
-    [
-      [-0.28, 0.85],
-      [-0.1, 0.86],
-      [0.02, 0.91],
-      [0.2, 0.84],
-      [0.4, 0.67],
-      [0.55, 0.47],
-      [0.63, 0.59],
-      [0.69, 0.79],
-      [0.7, 1.07],
-      [0.67, 1.28],
-      [0.55, 1.49],
-      [0.43, 1.57],
-      [0.34, 1.35],
-      [0.17, 1.22],
-      [-0.07, 1.19],
-      [-0.24, 1.22],
-      [-0.34, 1.32],
-      [-0.37, 1.2],
-      [-0.33, 1.05],
-    ],
-    0,
-    0.13,
-    "hide",
-  );
-  plate(
-    axe,
-    bone,
-    [
-      [0.53, 0.52],
-      [0.624, 0.63],
-      [0.68, 0.8],
-      [0.69, 1.06],
-      [0.66, 1.27],
-      [0.55, 1.47],
-      [0.435, 1.55],
-      [0.505, 1.34],
-      [0.53, 1.21],
-      [0.565, 1.15],
-      [0.55, 1.1],
-      [0.571, 0.98],
-      [0.55, 0.88],
-      [0.574, 0.84],
-    ],
-    0,
-    0.143,
-    "hide",
-  );
-  for (const z of [-0.085, 0.085])
-    oval(axe, 0x504342, [0, 1.054, z], [0.14, 0.16, 0.035], [0, 0, 0], "metal");
+  // The broad blade is knapped around a raised ridge. The edge, the ochre
+  // back and the bruised facets turn independently in the chamber light.
+  const boundary = [
+    [-0.19, 0.8],
+    [-0.02, 0.71],
+    [0.18, 0.6],
+    [0.37, 0.42],
+    [0.52, 0.3],
+    [0.64, 0.5],
+    [0.7, 0.78],
+    [0.68, 1.03],
+    [0.6, 1.28],
+    [0.46, 1.53],
+    [0.28, 1.76],
+    [0.225, 1.5],
+    [0.14, 1.3],
+    [0.017, 1.16],
+    [-0.19, 1.05],
+    [-0.245, 0.96],
+  ];
+  for (const face of [-1, 1]) {
+    const positions: number[] = [],
+      colours: number[] = [];
+    const ridge = new THREE.Vector3(0.23, 1.01, face * 0.145);
+    for (let i = 0; i < boundary.length; i++) {
+      const [x, y] = boundary[i],
+        [nx, ny] = boundary[(i + 1) % boundary.length];
+      const e = new THREE.Vector3(x, y, face * 0.013),
+        n = new THREE.Vector3(nx, ny, face * 0.013);
+      const inner = e.clone().lerp(ridge, 0.215 + 0.11 * Math.sin(i * 3.03));
+      const next = n
+        .clone()
+        .lerp(
+          ridge,
+          0.215 + 0.11 * Math.sin(((i + 1) % boundary.length) * 3.03),
+        );
+      inner.z = face * 0.087;
+      next.z = face * 0.087;
+      const sharp = i >= 3 && i <= 10;
+      for (const [points, paint] of [
+        [[e, n, next], sharp ? 0xd9caa0 : 0x827562],
+        [[e, next, inner], sharp ? 0xc7bc99 : 0x716958],
+        [[inner, next, ridge], i % 3 ? 0x857961 : 0x95866b],
+      ] as const) {
+        const tint = new THREE.Color(paint);
+        for (const pt of points) {
+          positions.push(pt.x, pt.y, pt.z);
+          colours.push(tint.r, tint.g, tint.b);
+        }
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(colours, 3));
+    g.computeVertexNormals();
+    const blade = new THREE.Mesh(g, surfaces.hide);
+    blade.castShadow = true;
+    blade.receiveShadow = true;
+    axe.add(blade);
+  }
+  for (const z of [-0.105, 0.105])
+    oval(
+      axe,
+      0x584d43,
+      [0.01, 0.971, z],
+      [0.11, 0.143, 0.03],
+      [0, 0, -0.14],
+      "metal",
+    );
 
-  const shield = joint(shoulders[1], "Round buckler", [0.62, -1.01, 0.83]);
-  shield.rotation.set(0.04, 0.37, -0.11);
+  const shield = joint(wrists[1], "Round buckler", [0.28, -0.035, 0.37]);
+  shield.rotation.set(-0.26, 0.7, -0.2);
+  shield.scale.setScalar(0.89);
   form(
     shield,
     0x6b5444,
@@ -825,7 +878,7 @@ export function createIllfang() {
   );
   form(
     shield,
-    0x7e7774,
+    0x425b70,
     [
       [0, 0, -0.071, 0.804, 0.804],
       [0, 0, -0.02, 0.834, 0.834],
@@ -837,7 +890,7 @@ export function createIllfang() {
   );
   form(
     shield,
-    0x3d444d,
+    0x253947,
     [
       [0, 0, 0.104, 0.751, 0.751],
       [0, 0, 0.134, 0.63, 0.63],
@@ -898,48 +951,42 @@ export function createIllfang() {
     );
   }
 
-  const sheath = joint(spine, "Sheathed blade", [0.06, 2.5, -0.52]);
-  sheath.rotation.z = -1.17;
+  // The long, upswept scabbard is visible behind the hips in the first phase.
   form(
-    sheath,
-    binding,
+    spine,
+    0x23272e,
     [
-      [0, -1.25, 0, 0.035, 0.042],
-      [-0.025, -1.13, 0, 0.088, 0.059],
-      [-0.05, -0.57, 0, 0.105, 0.065],
-      [0, 0.0, 0, 0.108, 0.075],
-      [0.042, 0.63, 0, 0.108, 0.075],
+      [2.34, 2.38, -0.58, 0.018, 0.024],
+      [2.15, 2.27, -0.63, 0.097, 0.075],
+      [1.53, 2.13, -0.69, 0.117, 0.081],
+      [0.78, 2.05, -0.7, 0.122, 0.085],
+      [0, 2.02, -0.64, 0.117, 0.086],
+      [-0.87, 2.08, -0.56, 0.117, 0.086],
+      [-1.43, 2.18, -0.5, 0.115, 0.08],
     ],
-    10,
+    12,
   );
-  oval(
-    sheath,
+  form(
+    spine,
     brass,
-    [0.04, 0.65, 0],
-    [0.187, 0.051, 0.123],
-    [0, 0, 0],
+    [
+      [-1.39, 2.18, -0.5, 0.165, 0.13],
+      [-1.46, 2.2, -0.495, 0.174, 0.142],
+      [-1.5, 2.21, -0.49, 0.115, 0.09],
+    ],
+    12,
     "metal",
   );
   form(
-    sheath,
-    leather,
+    spine,
+    0x413735,
     [
-      [0.04, 0.68, 0, 0.076, 0.064],
-      [0.08, 1.17, 0, 0.073, 0.064],
+      [-1.47, 2.2, -0.49, 0.08, 0.075],
+      [-1.9, 2.37, -0.49, 0.07, 0.069],
+      [-2.01, 2.45, -0.5, 0.067, 0.07],
     ],
-    10,
+    12,
   );
-  for (let i = 0; i < 4; i++)
-    form(
-      sheath,
-      brass,
-      [
-        [0.047 + i * 0.008, 0.73 + i * 0.112, 0, 0.078, 0.069],
-        [0.05 + i * 0.008, 0.76 + i * 0.112, 0, 0.079, 0.07],
-      ],
-      10,
-      "metal",
-    );
 
   for (const [part, materials] of batches)
     for (const [surface, geometries] of materials) {
@@ -954,19 +1001,19 @@ export function createIllfang() {
   function update(elapsed: number, attention = 0) {
     const breath = Math.sin(elapsed * 1.31);
     const look = THREE.MathUtils.clamp(attention, -1, 1);
-    spine.position.y = 0.025 * breath;
-    spine.position.z = -0.17;
-    spine.rotation.y = -0.23 + 0.026 * Math.sin(elapsed * 0.57) + 0.08 * look;
-    spine.rotation.x = 0.102 + 0.009 * breath;
-    spine.rotation.z = -0.036;
-    head.rotation.y =
-      -0.5 + 0.086 * Math.sin(elapsed * 0.47 + 0.8) + 0.33 * look;
-    head.rotation.x = 0.13 - 0.02 * breath;
-    jaw.rotation.x = 0.2 + 0.028 * breath;
-    shoulders[0].rotation.x = -0.09;
-    shoulders[0].rotation.z = -0.13 - 0.017 * breath;
-    shoulders[1].rotation.x = -0.13;
-    shoulders[1].rotation.z = 0.24 + 0.015 * breath;
+    spine.position.y = 0.019 * breath;
+    spine.position.z = -0.22;
+    spine.rotation.set(
+      0.085 + 0.008 * breath,
+      -0.19 + 0.026 * Math.sin(elapsed * 0.47) + 0.065 * look,
+      -0.059,
+    );
+    const roar = Math.pow(Math.max(0, Math.cos(elapsed * 0.67)), 6);
+    head.rotation.y = -0.42 + 0.075 * Math.sin(elapsed * 0.46) + 0.38 * look;
+    head.rotation.x = 0.14 - 0.76 * roar - 0.016 * breath;
+    jaw.rotation.x = 0.22 + 0.41 * roar + 0.024 * breath;
+    wrists[0].rotation.z = 0.023 * breath;
+    wrists[1].rotation.x = 0.024 * Math.sin(elapsed * 0.77);
     tail.rotation.y = 0.14 * Math.sin(elapsed * 0.79);
     tail.rotation.x = 0.043 * Math.sin(elapsed * 0.79 - 0.7);
   }

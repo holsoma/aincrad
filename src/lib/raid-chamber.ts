@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { gsap } from "gsap";
 import { createIllfang } from "./illfang";
-import { createIllfangHall } from "./illfang-hall";
+import { createIllfangHall, firstThroneStep } from "./illfang-hall";
 
 export type WalkDirection = "forward" | "back" | "left" | "right";
 
@@ -25,8 +25,8 @@ const keyDirections: Record<string, WalkDirection | undefined> = {
   ArrowRight: "right",
 };
 const bossZ = -6;
-const eyeHeight = 2.1;
-const arrival = { x: -2.2, z: 5.8, pitch: 0.045, yaw: -0.09 };
+const eyeHeight = 1.67;
+const arrival = { x: -2.2, z: 5.8, pitch: 0.073, yaw: -0.09 };
 const walkSpeed = 4.5;
 const entryDuration = 1.7;
 
@@ -34,13 +34,13 @@ const entryDuration = 1.7;
 // their footprints separate leaves a walkable route behind the tail.
 const obstacles = [
   { x: 0, z: bossZ, rx: 1.67, rz: 1.39 },
-  { x: -1.84, z: bossZ + 0.22, rx: 1.03, rz: 0.88 },
-  { x: 1.42, z: bossZ + 0.22, rx: 0.92, rz: 0.95 },
+  { x: -1.83, z: bossZ + 0.4, rx: 1.0, rz: 0.98 },
+  { x: 1.73, z: bossZ + 0.48, rx: 1.03, rz: 1.03 },
   { x: 0.5, z: bossZ - 1.48, rx: 0.97, rz: 1.04 },
 ];
 
 function pavingHeight(x: number, z: number) {
-  const riseFromFront = (-15.4 - z) / 0.43;
+  const riseFromFront = (firstThroneStep + 0.15 - z) / 0.43;
   const riseFromSide = 1 + Math.floor((5.25 - Math.abs(x)) / 0.1);
   return 0.174 * Math.max(0, Math.min(7, riseFromFront, riseFromSide));
 }
@@ -52,7 +52,7 @@ function clearAt(x: number, z: number, height: number) {
   if (z > 15.45 && z < 16.9 && side >= 2.74) return false;
   if (z >= 16.9 && side > 3.56) return false;
   if (z > 26.3 && (x < -2.1 || x > 0.94)) return false;
-  if (z < -17.64 && side < 1.51) return false;
+  if (z < firstThroneStep - 2.09 && side < 1.51) return false;
   if (Math.abs(pavingHeight(x, z) - height) > 0.31) return false;
   return obstacles.every((obstacle) => {
     const dx = (x - obstacle.x) / obstacle.rx;
@@ -127,10 +127,10 @@ export function mountRaidChamber(
     renderer.forceContextLoss();
     return null;
   }
-  const camera = new THREE.PerspectiveCamera(51, 1, 0.055, 110);
+  const camera = new THREE.PerspectiveCamera(44.5, 1, 0.055, 110);
   camera.rotation.order = "YXZ";
-  scene.fog = new THREE.Fog(0x16151c, 18, 62);
-  renderer.setClearColor(0x16151c);
+  scene.fog = new THREE.Fog(0xb6b9d0, 21, 84);
+  renderer.setClearColor(0x262438);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -190,7 +190,7 @@ export function mountRaidChamber(
     const z = THREE.MathUtils.clamp(
       camera.position.z +
         (-Math.sin(yaw) * lateral - Math.cos(yaw) * forward) * step,
-      -18.85,
+      firstThroneStep - 3.3,
       27.15,
     );
     const height = camera.position.y - eyeHeight;

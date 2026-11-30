@@ -67,7 +67,7 @@ const formatFloor = (n: number) => String(n).padStart(2, "0");
       <div class="floor-stage">
         <section class="studio" aria-label="Castle model and floor scenes">
           <div class="studio-viewport">
-            <div class="model-mount">
+            <div class="model-mount" data-lenis-prevent>
               <img
                 class="model-poster"
                 width="1065"
@@ -77,7 +77,12 @@ const formatFloor = (n: number) => String(n).padStart(2, "0");
               />
             </div>
             <div class="scene-display"></div>
-            <div class="chamber-mount" aria-hidden="true" inert></div>
+            <div
+              class="chamber-mount"
+              aria-hidden="true"
+              inert
+              data-lenis-prevent-touch
+            ></div>
             <span class="art-credit">Original illustration</span>
             <div class="studio-foot">
               <span data-view-hint>Exterior view</span>
@@ -262,6 +267,18 @@ const formatFloor = (n: number) => String(n).padStart(2, "0");
                 <h2>{floor.scene.title}</h2>
                 <p>{floor.scene.description}</p>
                 <div class="scene-links">
+                  {floor.number === 1 && (
+                    <a
+                      class="screen-link"
+                      href="https://www.youtube.com/watch?v=h24YbwWGiF0&t=48s"
+                      data-video="h24YbwWGiF0"
+                      data-video-start="48"
+                      data-media-title="Aria of a Starless Night · First-floor raid"
+                    >
+                      <span class="play-mark" aria-hidden="true"></span> See
+                      Illfang in the film trailer
+                    </a>
+                  )}
                   {floor.still && (
                     <a
                       class="screen-link"
@@ -338,18 +355,20 @@ const formatFloor = (n: number) => String(n).padStart(2, "0");
         About the scenes and model <span aria-hidden="true">+</span>
       </summary>
       <p>
-        Illfang’s chamber is an explorable reconstruction of the first raid. Its
-        dimensions and stonework are an interpretation. The illustrated scenes
-        are original artwork. The anime stills and film clips come from the
-        official publishers. The castle is a reconstruction of its hundred
-        levels, iron shell and summit palace.{" "}
+        Illfang’s appearance and the chamber light follow the first-floor raid
+        in
+        <i>Aria of a Starless Night</i>. The model’s dimensions and stonework
+        are an interpretation. The illustrated scenes are original artwork. The
+        anime stills and film clips come from the official publishers. The
+        castle is a reconstruction of its hundred levels, iron shell and summit
+        palace.{" "}
         <a href="https://www.swordart-online.net/aincrad/">
           Official Aincrad guide
         </a>
       </p>
     </details>
   </div>
-  <dialog class="screen-room" aria-labelledby="screen-title">
+  <dialog class="screen-room" aria-labelledby="screen-title" data-lenis-prevent>
     <div class="screen-head">
       <h2 id="screen-title"></h2>
       <button type="button" data-screen-close>

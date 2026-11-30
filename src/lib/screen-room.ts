@@ -27,8 +27,12 @@ document
       if (link.dataset.video) {
         room.dataset.mediaKind = "video";
         const player = document.createElement("iframe");
-        player.src =
-          "https://www.youtube-nocookie.com/embed/" + link.dataset.video;
+        const embed = new URL(
+          "https://www.youtube-nocookie.com/embed/" + link.dataset.video,
+        );
+        if (link.dataset.videoStart)
+          embed.searchParams.set("start", link.dataset.videoStart);
+        player.src = embed.href;
         player.title = title.textContent + " · " + link.textContent?.trim();
         player.allow = "encrypted-media; fullscreen; picture-in-picture";
         player.allowFullscreen = true;

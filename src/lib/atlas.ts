@@ -1,12 +1,14 @@
 import { floors, floorURL, type FloorRecord } from "../data/site";
 import type { AincradViewer } from "./viewer";
 import type { RaidChamber, WalkDirection } from "./raid-chamber";
+import { bringSceneIntoView } from "./reading-scroll";
 
 const atlas = document.querySelector<HTMLElement>(".atlas")!;
 const mount = atlas.querySelector<HTMLElement>(".model-mount")!;
 const poster = mount.querySelector<HTMLImageElement>(".model-poster")!;
 const exteriorAlt = poster.alt;
 const display = atlas.querySelector<HTMLElement>(".scene-display")!;
+const artCredit = atlas.querySelector<HTMLElement>(".art-credit")!;
 const studio = atlas.querySelector<HTMLElement>(".studio")!;
 const chamberMount = studio.querySelector<HTMLElement>(".chamber-mount")!;
 const chamberTools = studio.querySelector<HTMLElement>("[data-chamber-tools]")!;
@@ -342,11 +344,13 @@ async function showScene(
     ]);
     if (token !== revision) return;
     showSurface("scene");
+    artCredit.textContent = isBossChamber(state)
+      ? "3D reconstruction"
+      : "Original illustration";
     revealPicture(picture, animate);
     if (isBossChamber(state) && chamberUnavailable) {
       status.classList.remove("sr-only");
-      status.textContent =
-        "3D is unavailable. Showing the chamber illustration.";
+      status.textContent = "3D is unavailable. Showing a still of the chamber.";
     } else
       status.textContent = "Floor " + floor.number + ". " + scene.title + ".";
   } catch {
@@ -354,7 +358,7 @@ async function showScene(
     navigate(selection(floor.number, state.asuna, true), "replace");
     status.classList.remove("sr-only");
     status.textContent =
-      "The floor illustration could not be loaded. Showing its position on the castle.";
+      "The floor image could not be loaded. Showing its position on the castle.";
   }
 }
 
@@ -379,6 +383,7 @@ function navigate(next: Selection, change: Change) {
   status.classList.add("sr-only");
   status.textContent = "";
   syncSelection();
+  if (change === "push" && next.floor) bringSceneIntoView(studio);
   if (next.model)
     void showModel(
       next,

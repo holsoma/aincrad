@@ -19,6 +19,9 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 16px;
 }
+html.lenis {
+  scroll-behavior: auto;
+}
 body {
   margin: 0;
   background: var(--bg);

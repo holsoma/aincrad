@@ -3,7 +3,6 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 type Point = [number, number, number];
 type Rotation = [number, number, number];
-const tau = Math.PI * 2;
 
 function random(seed: number) {
   return () => {
@@ -79,24 +78,25 @@ function stoneGrain() {
   return map;
 }
 
-const torchRows = [-16, -10.3, -4.6, 1.1, 6.8, 12.5];
+const columnRows = Array.from({ length: 9 }, (_, i) => 12.5 - i * 5.7);
+export const firstThroneStep = -32.65;
 const groundWidth = 27;
-const groundDepth = 49;
-const rear = -21;
+const rear = firstThroneStep - 5.45;
+const groundDepth = 28 - rear;
 
 function paving(slate: THREE.CanvasTexture) {
-  const c = canvas(864, 1568);
+  const c = canvas(864, 2048);
   c.scale(c.canvas.width / groundWidth, c.canvas.height / groundDepth);
   c.translate(groundWidth / 2, -rear);
   const roll = random(4917);
   c.fillStyle = "#35353e";
   c.fillRect(-13.5, rear, groundWidth, groundDepth);
-  for (let row = 0; row < 33; row++) {
+  for (let row = 0; row < Math.ceil(groundDepth / 1.55); row++) {
     const z = rear + row * 1.55;
     const stagger = row % 2 === 0 ? 0 : 1.22;
     for (let col = -1; col < 13; col++) {
       const x = -13.51 + col * 2.44 + stagger;
-      const value = Math.round(86 + roll() * 14);
+      const value = Math.round(149 + roll() * 44);
       c.fillStyle = `rgb(${value - 9},${value - 6},${value + 4})`;
       c.fillRect(x + 0.017, z + 0.018, 2.409, 1.517);
       c.strokeStyle = "rgba(207,193,164,.22)";
@@ -118,53 +118,45 @@ function paving(slate: THREE.CanvasTexture) {
       }
     }
   }
-  // Long worn metal strips lead from the threshold to the circular fighting floor.
-  for (const sign of [-1, 1]) {
-    for (const x of [3.85, 4.02, 7.98]) {
-      c.fillStyle = x === 3.85 ? "#84745f" : "#696568";
-      c.fillRect(sign * x - 0.018, -1.15, 0.036, 29);
-    }
-    for (let z = 0.8; z < 26; z += 2.55) {
-      c.fillStyle = "#8b7b65";
+  // The film's patterned aisle runs the length of the room, beneath the raid party.
+  c.fillStyle = "#456763";
+  c.fillRect(-2.72, rear, 5.44, 16.1 - rear);
+  for (const x of [-2.67, -2.55, 2.55, 2.67]) {
+    c.fillStyle = "#c5c5cb";
+    c.fillRect(x, rear, 0.027, 16.1 - rear);
+  }
+  for (let z = rear; z < 16; z += 5.24) {
+    for (const side of [-1, 1]) {
       c.beginPath();
-      c.moveTo(sign * 3.93, z - 0.19);
-      c.lineTo(sign * 4.01, z);
-      c.lineTo(sign * 3.93, z + 0.19);
-      c.lineTo(sign * 3.85, z);
-      c.closePath();
-      c.fill();
+      c.moveTo(0, z);
+      c.bezierCurveTo(
+        side * 2.7,
+        z + 1.32,
+        side * 2.25,
+        z + 3.02,
+        side * 1.02,
+        z + 3.45,
+      );
+      c.bezierCurveTo(
+        -side * 0.54,
+        z + 3.92,
+        -side * 1.08,
+        z + 1.91,
+        0,
+        z + 1.68,
+      );
+      c.bezierCurveTo(side * 1.03, z + 1.49, side * 1.5, z + 3.62, 0, z + 5.24);
+      for (const [width, paint] of [
+        [0.34, "#cad2ce"],
+        [0.278, "#30344c"],
+        [0.113, "#68758a"],
+      ] as const) {
+        c.strokeStyle = paint;
+        c.lineWidth = width;
+        c.stroke();
+      }
     }
   }
-  c.save();
-  c.translate(0, -6);
-  for (const [radius, width] of [
-    [6.38, 0.045],
-    [6.17, 0.09],
-    [5.68, 0.047],
-    [4.45, 0.024],
-    [3.4, 0.045],
-  ]) {
-    c.lineWidth = width;
-    c.strokeStyle = "#93806b";
-    c.beginPath();
-    c.arc(0, 0, radius, 0, tau);
-    c.stroke();
-  }
-  for (let i = 0; i < 32; i++) {
-    c.save();
-    c.rotate((tau * i) / 32);
-    const inner = i % 4 === 0 ? 4.68 : 5.72;
-    c.fillStyle = i % 4 === 0 ? "#97836c" : "#77716a";
-    c.beginPath();
-    c.moveTo(0, inner);
-    c.lineTo(0.12, 5.94);
-    c.lineTo(0, 6.12);
-    c.lineTo(-0.12, 5.94);
-    c.closePath();
-    c.fill();
-    c.restore();
-  }
-  c.restore();
   c.save();
   c.globalCompositeOperation = "multiply";
   c.globalAlpha = 0.84;
@@ -172,16 +164,41 @@ function paving(slate: THREE.CanvasTexture) {
   for (let z = rear; z < 28; z += 4.3)
     for (let x = -13.5; x < 13.5; x += 5.1) c.drawImage(rock, x, z, 5.1, 4.3);
   c.restore();
-  // Glazing from sconces on polished slabs. The floor pattern continues through it.
-  for (const z of torchRows) {
+  // Oblique patches of transmitted colour break up the silver slates.
+  c.save();
+  c.globalCompositeOperation = "screen";
+  const spill = ["#b3a3ff", "#6bbebc", "#c98fbf", "#d1b28a"];
+  for (let row = 0; row < columnRows.length; row++)
+    for (const side of [-1, 1]) {
+      for (let n = 0; n < 7; n++) {
+        c.save();
+        c.translate(
+          side * (3.8 + roll() * 5.1),
+          columnRows[row] + (roll() - 0.5) * 4.4,
+        );
+        c.rotate(side * (0.34 + roll() * 0.55));
+        c.scale(3.1 + roll() * 2, 0.28 + roll() * 0.65);
+        const color = spill[(row + n) % spill.length];
+        const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+        g.addColorStop(0, color + "51");
+        g.addColorStop(0.6, color + "28");
+        g.addColorStop(1, color + "00");
+        c.fillStyle = g;
+        c.fillRect(-1, -1, 2, 2);
+        c.restore();
+      }
+    }
+  c.restore();
+  // Pools of coloured window light cross the column bases and the silver paving.
+  for (const z of columnRows) {
     for (const sign of [-1, 1]) {
       c.save();
       c.translate(sign * 8.2, z);
       c.scale(1.4, 1);
       const wash = c.createRadialGradient(0, 0, 0, 0, 0, 4.3);
-      wash.addColorStop(0, "rgba(201,123,67,.43)");
-      wash.addColorStop(0.4, "rgba(172,101,65,.23)");
-      wash.addColorStop(1, "rgba(134,92,70,0)");
+      wash.addColorStop(0, "rgba(204,228,255,.55)");
+      wash.addColorStop(0.4, "rgba(164,165,220,.34)");
+      wash.addColorStop(1, "rgba(155,137,210,0)");
       c.fillStyle = wash;
       c.fillRect(-4.3, -4.3, 8.6, 8.6);
       c.restore();
@@ -202,12 +219,28 @@ function paving(slate: THREE.CanvasTexture) {
   c.rotate(0.24);
   c.scale(0.68, 1.8);
   const sunlight = c.createRadialGradient(0, 0, 0, 0, 0, 2.0);
-  sunlight.addColorStop(0, "rgba(255,219,164,.29)");
-  sunlight.addColorStop(0.53, "rgba(241,202,146,.17)");
-  sunlight.addColorStop(1, "rgba(221,186,133,0)");
+  sunlight.addColorStop(0, "rgba(153,232,222,.36)");
+  sunlight.addColorStop(0.53, "rgba(173,178,245,.25)");
+  sunlight.addColorStop(1, "rgba(152,158,221,0)");
   c.fillStyle = sunlight;
   c.fillRect(-2, -2, 4, 4);
   c.restore();
+  for (const [x, z, w, h] of [
+    [0.67, -7.12, 3.25, 2.27],
+    [0, -6, 2.1, 1.1],
+    [-1.6, -5.27, 0.71, 0.53],
+    [1.6, -5.93, 0.71, 0.5],
+  ]) {
+    c.save();
+    c.translate(x, z);
+    c.scale(w, h);
+    const shadow = c.createRadialGradient(0, 0, 0.06, 0, 0, 1);
+    shadow.addColorStop(0, "rgba(18,17,34,.86)");
+    shadow.addColorStop(1, "rgba(38,40,62,0)");
+    c.fillStyle = shadow;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
+  }
   const passageShade = c.createLinearGradient(0, 11.5, 0, 28);
   passageShade.addColorStop(0, "rgba(24,26,38,0)");
   passageShade.addColorStop(0.5, "rgba(24,26,38,.36)");
@@ -226,39 +259,132 @@ function paving(slate: THREE.CanvasTexture) {
   return texture(c);
 }
 
-function glass() {
-  const c = canvas(192, 512);
-  const roll = random(863);
-  const gradient = c.createLinearGradient(0, 0, 120, 512);
-  gradient.addColorStop(0, "#5a485c");
-  gradient.addColorStop(0.28, "#bc8459");
-  gradient.addColorStop(0.68, "#ffd793");
-  gradient.addColorStop(1, "#b78a62");
-  c.fillStyle = gradient;
-  c.fillRect(0, 0, 192, 512);
-  for (let row = -1; row < 17; row++) {
-    for (let col = -1; col < 6; col++) {
-      const x = col * 48 + (row % 2) * 24;
-      const y = row * 36;
-      c.beginPath();
-      c.moveTo(x, y - 34);
-      c.lineTo(x + 23, y);
-      c.lineTo(x, y + 34);
-      c.lineTo(x - 23, y);
-      c.closePath();
-      c.fillStyle =
-        roll() > 0.56
-          ? `rgba(89,47,59,${roll() * 0.31})`
-          : `rgba(255,240,169,${roll() * 0.4})`;
-      c.fill();
-      c.lineWidth = 2;
-      c.strokeStyle = "rgba(58,46,56,.64)";
-      c.stroke();
-    }
+// Clouded opal glass with thick, branching divisions. Each bay opens into its
+// neighbour, like the coloured apertures behind the columns in the Aria raid.
+function opalGlass(seed: number) {
+  const c = canvas(1536, 512);
+  const roll = random(seed);
+  const wash = c.createLinearGradient(0, 0, 0, 512);
+  wash.addColorStop(0, "#9288b6");
+  wash.addColorStop(0.5, "#d4d5ed");
+  wash.addColorStop(1, "#e2ebf0");
+  c.fillStyle = wash;
+  c.fillRect(0, 0, 1536, 512);
+  const colours = [
+    "#aca2ed",
+    "#badcfe",
+    "#82e5c3",
+    "#ffe29b",
+    "#eea6d1",
+    "#d2dffa",
+    "#faf6ff",
+  ];
+  for (let i = 0; i < 600; i++) {
+    const x = roll() * 1536,
+      y = roll() * 512,
+      r = 15 + roll() * 130;
+    const hue = colours[Math.floor(roll() * colours.length)];
+    const patch = c.createRadialGradient(x, y, 0, x, y, r);
+    patch.addColorStop(0, hue + "c6");
+    patch.addColorStop(0.52, hue + "76");
+    patch.addColorStop(1, hue + "00");
+    c.fillStyle = patch;
+    c.fillRect(x - r, y - r, 2 * r, 2 * r);
   }
-  for (let i = 0; i < 2500; i++) {
-    c.fillStyle = roll() > 0.5 ? "rgba(254,228,169,.13)" : "rgba(53,51,53,.11)";
-    c.fillRect(roll() * 192, roll() * 512, roll() * 7, roll() * 5);
+  // Irregular planes of colour inside the glass catch neighbouring hues.
+  const knots: [number, number][][] = [];
+  for (let j = 0; j < 12; j++) {
+    knots[j] = [];
+    for (let i = 0; i < 26; i++)
+      knots[j].push([
+        (i - 1) * 70 + (roll() - 0.5) * 48,
+        (j - 1) * 59 + (roll() - 0.5) * 41,
+      ]);
+  }
+  for (let j = 0; j < knots.length - 1; j++)
+    for (let i = 0; i < knots[j].length - 1; i++) {
+      const [a, b, d, e] = [
+        knots[j][i],
+        knots[j][i + 1],
+        knots[j + 1][i],
+        knots[j + 1][i + 1],
+      ];
+      for (const tri of [
+        [a, b, d],
+        [d, b, e],
+      ]) {
+        const x = tri[0][0],
+          y = tri[0][1];
+        const hue =
+          170 +
+          136 * Math.sin(x * 0.012 + Math.cos(y * 0.021)) +
+          45 * Math.cos(y * 0.026 + x * 0.01);
+        const sheen = c.createLinearGradient(
+          x,
+          y,
+          tri[1][0] + 2,
+          tri[2][1] + 2,
+        );
+        sheen.addColorStop(0, `hsla(${hue},85%,65%,.33)`);
+        sheen.addColorStop(1, `hsla(${hue + 32},75%,89%,.12)`);
+        c.beginPath();
+        c.moveTo(...tri[0]);
+        c.lineTo(...tri[1]);
+        c.lineTo(...tri[2]);
+        c.closePath();
+        c.fillStyle = sheen;
+        c.fill();
+      }
+    }
+  // The brightest sections break through the opal in uneven bands, brightest below.
+  for (let i = 0; i < 14; i++) {
+    const x = roll() * 1536,
+      y = 175 + roll() * 330;
+    c.save();
+    c.translate(x, y);
+    c.rotate(-0.55 + roll() * 0.4);
+    c.scale(30 + roll() * 52, 76 + roll() * 85);
+    const light = c.createRadialGradient(0, 0, 0.08, 0, 0, 1);
+    light.addColorStop(0, "rgba(255,255,255,.95)");
+    light.addColorStop(0.28, "rgba(255,254,245,.76)");
+    light.addColorStop(0.64, "rgba(244,245,255,.38)");
+    light.addColorStop(1, "rgba(245,251,255,0)");
+    c.fillStyle = light;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
+  }
+  // Dark leading gathers at the top and bottom, and forks between large openings.
+  for (let i = 0; i < 6; i++) {
+    const x = i * 295 - 25 + roll() * 45,
+      bend = (roll() - 0.5) * 92;
+    c.beginPath();
+    c.moveTo(x - 76, -2);
+    c.bezierCurveTo(x + 65, 60, x - 44 + bend, 173, x + 6 + bend, 274);
+    c.bezierCurveTo(x + 33 + bend, 339, x + 69, 407, x + 35, 514);
+    c.lineTo(x + 143, 514);
+    c.bezierCurveTo(x + 46, 437, x + 64 + bend, 350, x + 34 + bend, 261);
+    c.bezierCurveTo(x - 2 + bend, 158, x + 91, 78, x + 119, -2);
+    c.closePath();
+    c.fillStyle = "#1e2032";
+    c.fill();
+    c.beginPath();
+    c.moveTo(x + 5 + bend, 238);
+    c.bezierCurveTo(x - 41, 174, x - 84, 145, x - 126, 131);
+    c.bezierCurveTo(x - 70, 149, x - 17, 157, x + 18 + bend, 214);
+    c.closePath();
+    c.fillStyle = "#252737";
+    c.fill();
+  }
+  // Deep returns at each opening keep areas of black between the illuminated glass.
+  for (let i = 0; i < 5; i++) {
+    const x = 80 + i * 322;
+    c.fillStyle = "#1a1c2c";
+    c.beginPath();
+    c.moveTo(x - 95, 0);
+    c.bezierCurveTo(x - 12, 98, x + 79, 108, x + 144, 41);
+    c.bezierCurveTo(x + 176, 11, x + 205, 8, x + 226, 0);
+    c.closePath();
+    c.fill();
   }
   return texture(c);
 }
@@ -395,23 +521,6 @@ function pointedBand(
   return rib;
 }
 
-function lancet(width: number, height: number) {
-  const shape = new THREE.Shape();
-  const w = width / 2;
-  shape.moveTo(-w, 0);
-  shape.lineTo(w, 0);
-  shape.lineTo(w, height * 0.75);
-  shape.quadraticCurveTo(w * 0.86, height * 0.87, 0, height);
-  shape.quadraticCurveTo(-w * 0.86, height * 0.87, -w, height * 0.75);
-  shape.closePath();
-  const geometry = new THREE.ShapeGeometry(shape, 10);
-  const p = geometry.getAttribute("position"),
-    uv = geometry.getAttribute("uv");
-  for (let i = 0; i < p.count; i++)
-    uv.setXY(i, p.getX(i) / width + 0.5, p.getY(i) / height);
-  return geometry;
-}
-
 function glowMap() {
   const c = canvas(64, 64);
   const gradient = c.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -455,53 +564,6 @@ function loadStone(material: THREE.MeshStandardMaterial) {
 }
 
 // Soft edges on an oblique sheet of dusty light. Each edge and end fades to zero.
-function windowLight() {
-  const positions: number[] = [],
-    colours: number[] = [],
-    faces: number[] = [];
-  const wavelengths = [0, 0.09, 0.23, 0.45, 0.58, 0.71, 0.9, 1];
-  const alpha = [0, 0.21, 0.83, 0.97, 0.61, 0.9, 0.24, 0];
-  const heights = [0, 0.07, 0.5, 0.89, 1],
-    density = [0, 0.62, 1, 0.79, 0];
-  for (let h = 0; h < heights.length; h++) {
-    const t = heights[h];
-    for (let i = 0; i < wavelengths.length; i++) {
-      const w = wavelengths[i] - 0.5;
-      positions.push(
-        7.26 - t * 3.71 + w * (0.75 + 1.89 * t),
-        8.08 * (1 - t) + 0.08,
-        -19.18 + 18.3 * t + w * (2.3 * t + 0.05),
-      );
-      colours.push(1.0, 0.72, 0.43, 0.059 * alpha[i] * density[h]);
-      if (h && i) {
-        const index = h * wavelengths.length + i;
-        faces.push(
-          index - wavelengths.length - 1,
-          index - wavelengths.length,
-          index,
-          index - wavelengths.length - 1,
-          index,
-          index - 1,
-        );
-      }
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  g.setAttribute("color", new THREE.Float32BufferAttribute(colours, 4));
-  g.setIndex(faces);
-  return new THREE.Mesh(
-    g,
-    new THREE.MeshBasicMaterial({
-      vertexColors: true,
-      side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending,
-      transparent: true,
-      depthWrite: false,
-    }),
-  );
-}
-
 export function createIllfangHall() {
   const group = new THREE.Group();
   group.name = "First-floor boss chamber";
@@ -524,7 +586,6 @@ export function createIllfangHall() {
   });
   const blackIron = "#353844",
     basalt = "#535363",
-    moulding = "#75707a",
     brass = "#9e7950";
   const floorMap = paving(grain);
   const floor = new THREE.Mesh(
@@ -543,272 +604,119 @@ export function createIllfangHall() {
   group.add(floor);
 
   const shaft = new THREE.CylinderGeometry(1, 1, 1, 12);
-  const litShaft = new THREE.CylinderGeometry(1, 1, 1, 12, 6);
   const cup = new THREE.CylinderGeometry(1, 0.45, 1, 10);
   const ring = new THREE.TorusGeometry(1, 0.06, 4, 24);
-  const transverse = pointedBand(9.6, 6.85, 6.35, 0.4, 0.59);
-  const fillet = pointedBand(9.37, 6.85, 6.1, 0.12, 0.76);
-  const portico = pointedBand(2.85, 4.82, 2.38, 0.37, 0.66);
-  const roof = pointedBand(10.15, 6.82, 7.04, 0.24, 36.1);
-  masonry.place(roof, stone, "#464656", [0, 0, -2.2]);
   const hearths: Point[] = [];
-  const stonePalette = ["#676674", "#626170", "#595b69", "#62606c", "#5e606d"];
+  const stonePalette = ["#73788d", "#74768b", "#6d7184", "#818195", "#666b82"];
   const roll = random(4264);
-  const niche = lancet(2.3, 4.3);
-  const recess = pointedBand(1.24, 3.2, 1.26, 0.17, 0.18);
 
-  // Perimeter walls are laid in shallow courses. The deeper arcade sits inside them.
-  for (let side = -1; side <= 1; side += 2) {
-    masonry.block(
-      stone,
-      "#3e414d",
-      [side * 12.1, 6.8, -2.4],
-      [0.8, 13.6, 37.2],
-    );
-    for (let r = 0; r < 12; r++) {
-      for (let bay = 0; bay < 15; bay++) {
-        const z = -20 + bay * 2.62 + (r % 2) * 1.31;
-        masonry.block(
-          stone,
-          stonePalette[Math.floor(roll() * stonePalette.length)],
-          [side * 11.8, 0.56 + r * 1.1, z],
-          [0.22 + roll() * 0.09, 1.078, 2.6],
-        );
-      }
-    }
-    for (const z of torchRows) {
-      const x = side * 9.58;
-      for (const [h, radius, depth, colour] of [
-        [0.2, 1.07, 0.4, basalt],
-        [0.47, 0.97, 0.15, moulding],
-        [0.7, 0.81, 0.34, basalt],
-        [0.93, 0.75, 0.12, "#89828a"],
-        [3.75, 0.67, 5.56, "#6a6670"],
-        [2.7, 0.695, 0.09, basalt],
-        [5.06, 0.696, 0.09, basalt],
-        [6.56, 0.78, 0.22, moulding],
-        [6.76, 0.89, 0.16, basalt],
-        [6.92, 1.02, 0.19, moulding],
-      ] as [number, number, number, string][]) {
-        masonry.place(
-          depth > 3 ? litShaft : shaft,
-          stone,
-          colour,
-          [x, h, z],
-          [radius, depth, radius],
-        );
-      }
-      for (const y of [1.01, 5.17, 6.65])
-        masonry.place(shaft, metal, brass, [x, y, z], [0.73, 0.053, 0.73]);
-      // Edges of the stone shaft catch the raking light between each drum.
-      for (let s = 0; s < 8; s++) {
-        const angle = (tau * s) / 8;
-        masonry.place(
-          litShaft,
-          stone,
-          "#77717c",
-          [x + 0.635 * Math.sin(angle), 3.77, z + 0.635 * Math.cos(angle)],
-          [0.085, 5.52, 0.085],
-        );
-      }
-      const fireX = x - side * 1.04;
-      masonry.block(
-        metal,
-        "#634f43",
-        [x - side * 0.76, 2.96, z],
-        [0.57, 0.105, 0.14],
-      );
-      masonry.block(
-        metal,
-        "#795e44",
-        [x - side * 0.78, 2.78, z],
-        [0.13, 0.48, 0.12],
-        [0, 0, side * 0.6],
-      );
-      masonry.place(cup, metal, "#8f6848", [fireX, 3.2, z], [0.36, 0.28, 0.36]);
-      masonry.place(
-        ring,
-        metal,
-        "#b49260",
-        [fireX, 3.33, z],
-        [0.36, 0.36, 0.36],
-        [Math.PI / 2, 0, 0],
-      );
-      for (let i = 0; i < 6; i++) {
-        const a = (i * tau) / 6;
-        masonry.place(
-          shaft,
-          metal,
-          "#4e4540",
-          [fireX + 0.28 * Math.cos(a), 3.41, z + 0.28 * Math.sin(a)],
-          [0.028, 0.36, 0.028],
-        );
-      }
-      hearths.push([fireX, 3.33, z]);
-      if (z !== torchRows[torchRows.length - 1]) {
-        masonry.place(
-          portico,
-          stone,
-          moulding,
-          [x, 0, z + 2.85],
-          [1, 1, 1],
-          [0, Math.PI / 2, 0],
-        );
-        const mid = z + 2.85;
-        const wallRotation: Rotation = [0, (-side * Math.PI) / 2, 0];
-        masonry.place(
-          niche,
-          stone,
-          "#292c3a",
-          [side * 11.58, 1.38, mid],
-          [1, 1, 1],
-          wallRotation,
-        );
-        masonry.place(
-          recess,
-          stone,
-          "#79717a",
-          [side * 11.48, 1.38, mid],
-          [1, 1, 1],
-          wallRotation,
-        );
-        for (const edge of [-1, 1]) {
-          masonry.block(
-            stone,
-            "#76707a",
-            [side * 11.48, 3.0, mid + edge * 1.15],
-            [0.24, 3.25, 0.17],
-          );
-          masonry.block(
-            stone,
-            "#4a495a",
-            [side * 11.52, 2.98, mid + edge * 0.54],
-            [0.1, 2.97, 0.1],
-          );
-        }
-        masonry.block(
-          stone,
-          "#696775",
-          [side * 11.44, 1.47, mid],
-          [0.44, 0.21, 2.7],
-        );
-      }
-    }
-    masonry.block(
-      stone,
-      "#757079",
-      [side * 11.49, 1.05, -2.2],
-      [0.54, 0.22, 36],
-    );
-    masonry.block(
-      stone,
-      "#565766",
-      [side * 11.59, 0.38, -2.2],
-      [0.61, 0.74, 36],
-    );
-  }
-  for (const z of torchRows) {
-    masonry.place(transverse, stone, "#696675", [0, 0, z]);
-    masonry.place(fillet, stone, "#827885", [0, 0, z]);
-    masonry.place(cup, metal, "#8f7559", [0, 12.71, z], [0.4, 0.52, 0.4]);
-  }
-  masonry.block(stone, "#444451", [0, 6.9, -19.75], [25.2, 13.8, 0.8]);
-  for (let row = 0; row < 13; row++) {
-    for (let col = 0; col < 12; col++) {
-      const x = -13.8 + col * 2.5 + (row % 2) * 1.25;
-      masonry.block(
-        stone,
-        stonePalette[Math.floor(roll() * stonePalette.length)],
-        [x, 0.52 + row * 1.02, -19.34],
-        [2.474, 0.994, 0.09 + roll() * 0.026],
-      );
-    }
-  }
-  const backArch = pointedBand(5.64, 5.74, 7.35, 0.45, 0.65);
-  masonry.place(backArch, stone, moulding, [0, 0, -19.06]);
-  for (const sign of [-1, 1]) {
-    masonry.block(
-      stone,
-      basalt,
-      [sign * 5.43, 2.93, -19.04],
-      [0.57, 5.86, 0.6],
-    );
-    for (const x of [3.15, 6.12, 8.72]) {
-      for (let i = 0; i < 9; i++)
-        masonry.block(
-          stone,
-          stonePalette[(i + Math.floor(x)) % stonePalette.length],
-          [sign * x, 0.53 + i * 1.05, -19.11],
-          [0.56 - 0.024 * i, 1.03, 0.54 - 0.021 * i],
-        );
-      masonry.block(
-        stone,
-        "#847782",
-        [sign * x, 9.38, -19.12],
-        [0.51, 0.21, 0.65],
-      );
-    }
-    for (const y of [1.15, 3.1])
-      masonry.block(
-        stone,
-        "#5b5b68",
-        [sign * 8.45, y, -19.04],
-        [5.9, 0.16, 0.65],
-      );
-  }
-
-  const glazing = new THREE.MeshBasicMaterial({
-    map: glass(),
-    color: "#ffdbbc",
+  const opal = new THREE.MeshBasicMaterial({
+    map: opalGlass(737),
+    color: "#f3f3fa",
+    fog: false,
+    side: THREE.DoubleSide,
+    toneMapped: false,
   });
-  const centralGlass = new THREE.MeshBasicMaterial({
-    map: glazing.map,
-    color: "#736479",
-  });
-  function windowPanel(
-    x: number,
-    z: number,
-    bottom: number,
+  function pane(
     width: number,
     height: number,
-    paneMaterial = glazing,
+    at: Point,
+    rx: number,
+    ry: number,
   ) {
-    const pane = new THREE.Mesh(lancet(width, height), paneMaterial);
-    pane.position.set(x, bottom, z);
-    group.add(pane);
-    for (const edge of [-1, 1])
-      masonry.block(
-        metal,
-        "#71594e",
-        [x + (edge * width) / 2, bottom + height * 0.37, z + 0.04],
-        [0.13, height * 0.75, 0.16],
-      );
-    const crown = pointedBand(
-      width / 2 + 0.075,
-      height * 0.745,
-      height * 0.267,
-      0.13,
-      0.17,
-    );
-    masonry.place(crown, metal, "#8a7158", [x, bottom, z + 0.04]);
-    crown.dispose();
-    for (const frac of [0.23, 0.49, 0.72])
-      masonry.block(
-        metal,
-        "#5c504c",
-        [x, bottom + height * frac, z + 0.051],
-        [width, 0.06, 0.1],
-      );
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(width, height), opal);
+    panel.position.set(...at);
+    panel.rotation.set(rx, ry, 0);
+    group.add(panel);
   }
-  windowPanel(0, -19.25, 2.55, 2.0, 9.7, centralGlass);
-  for (const sign of [-1, 1]) {
-    windowPanel(sign * 1.75, -19.25, 2.75, 1.12, 7.75);
-    windowPanel(sign * 7.25, -19.25, 5.0, 0.8, 4.9);
+  const wallSpan = 16.2 - rear;
+  const wallMid = (16.2 + rear) / 2;
+  for (const side of [-1, 1])
+    pane(wallSpan, 7.2, [side * 11.8, 3.91, wallMid], 0, (-side * Math.PI) / 2);
+  pane(23.6, 7.5, [0, 3.81, rear + 0.15], 0, 0);
+  pane(24, wallSpan, [0, 7.49, wallMid], Math.PI / 2, 0);
+
+  // Circular blue-violet shafts support square capitals and flat ceiling beams.
+  const column = new THREE.LatheGeometry(
+    [
+      [0.76, 0.17],
+      [0.76, 0.32],
+      [0.62, 0.44],
+      [0.56, 0.66],
+      [0.5, 3.7],
+      [0.46, 7.08],
+      [0.53, 7.11],
+      [0.68, 7.2],
+      [0.79, 7.45],
+      [0.77, 7.64],
+      [0.61, 7.75],
+    ].map(([r, h]) => new THREE.Vector2(r, h)),
+    36,
+  );
+  const polished = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.38,
+    metalness: 0.18,
+  });
+  // The dark canopy has openings through which the opal ceiling shines.
+  const fret = new THREE.Shape();
+  fret.moveTo(-10.15, -1.28);
+  fret.lineTo(-10.15, 1.28);
+  fret.lineTo(10.15, 1.28);
+  fret.lineTo(10.15, -1.28);
+  fret.closePath();
+  for (let j = -2; j <= 2; j++) {
+    const hole = new THREE.Path(),
+      x = j * 3.96;
+    hole.moveTo(x - 1.73, 0.12);
+    hole.bezierCurveTo(x - 1.53, -0.92, x + 0.92, -1.13, x + 1.73, -0.12);
+    hole.bezierCurveTo(x + 1.43, 0.77, x - 0.2, 1.08, x - 1.08, 0.79);
+    hole.quadraticCurveTo(x - 1.63, 0.6, x - 1.73, 0.12);
+    fret.holes.push(hole);
+  }
+  const canopy = new THREE.ExtrudeGeometry(fret, {
+    depth: 0.11,
+    bevelEnabled: false,
+    curveSegments: 12,
+  });
+  for (const z of columnRows) {
+    for (const side of [-1, 1]) {
+      const x = side * 9.57;
+      masonry.block(polished, "#4b4b75", [x, 0.1, z], [1.68, 0.2, 1.68]);
+      masonry.place(column, polished, "#6e6a9f", [x, 0, z], [1, 0.809, 1]);
+      masonry.block(polished, "#74708c", [x, 6.39, z], [1.86, 0.27, 1.86]);
+      masonry.block(polished, "#41465d", [x, 6.64, z], [2.25, 0.29, 2.0]);
+      masonry.block(polished, "#393e54", [x, 7.03, z], [1.23, 0.65, 5.78]);
+    }
+    masonry.place(
+      canopy,
+      polished,
+      "#282938",
+      [0, 7.16, z + 2.6],
+      [1, 1, 1],
+      [Math.PI / 2, 0, 0],
+    );
+    masonry.block(polished, "#4e506c", [0, 7.18, z], [23.7, 0.65, 0.84]);
+    masonry.block(polished, "#a6a8c6", [0, 6.82, z], [23.7, 0.09, 0.58]);
+  }
+  for (const side of [-1, 1]) {
+    masonry.block(
+      polished,
+      "#575b78",
+      [side * 11.8, 0.2, wallMid],
+      [0.28, 0.4, wallSpan],
+    );
+    masonry.block(
+      polished,
+      "#383b55",
+      [side * 11.78, 6.92, wallMid],
+      [0.43, 0.49, wallSpan],
+    );
   }
   // The boss stands on the level fighting floor. The throne and steps sit behind it.
   for (let i = 0; i < 7; i++) {
-    const edge = -15.55 - i * 0.43;
-    const length = edge + 19.9;
+    const edge = firstThroneStep - i * 0.43;
+    const length = edge - (firstThroneStep - 4.35);
     masonry.block(
       stone,
       stonePalette[i % stonePalette.length],
@@ -822,23 +730,56 @@ export function createIllfangHall() {
       [10.53 - i * 0.2, 0.06, 0.1],
     );
   }
-  masonry.block(stone, basalt, [0, 1.71, -18.68], [2.22, 1.03, 1.12]);
-  masonry.block(stone, "#887b77", [0, 2.26, -18.63], [2.34, 0.18, 1.36]);
-  masonry.block(stone, "#504852", [0, 3.39, -19.05], [2.18, 2.35, 0.33]);
-  for (const side of [-1, 1]) {
+  // The throne is a violet silhouette against the silver back wall.
+  masonry.block(
+    polished,
+    "#362d66",
+    [0, 1.66, firstThroneStep - 3.17],
+    [2.68, 0.99, 1.21],
+  );
+  masonry.block(
+    polished,
+    "#574a97",
+    [0, 2.2, firstThroneStep - 3.07],
+    [2.63, 0.2, 1.38],
+  );
+  const throneOutline = new THREE.Shape();
+  throneOutline.moveTo(-1.16, 0);
+  throneOutline.quadraticCurveTo(-2.13, 1.15, -0.98, 2.05);
+  throneOutline.quadraticCurveTo(-0.32, 2.55, 0, 2.82);
+  throneOutline.quadraticCurveTo(0.33, 2.56, 0.98, 2.05);
+  throneOutline.quadraticCurveTo(2.13, 1.15, 1.16, 0);
+  throneOutline.closePath();
+  const throne = new THREE.ExtrudeGeometry(throneOutline, {
+    depth: 0.21,
+    bevelEnabled: true,
+    bevelSize: 0.065,
+    bevelThickness: 0.054,
+    bevelSegments: 2,
+    curveSegments: 18,
+  });
+  masonry.place(
+    throne,
+    polished,
+    "#59a8ae",
+    [0, 2.13, firstThroneStep - 3.69],
+    [1, 1, 1],
+  );
+  masonry.place(
+    throne,
+    polished,
+    "#6f48a6",
+    [0, 2.27, firstThroneStep - 3.46],
+    [0.9, 0.9, 0.32],
+  );
+  for (const side of [-1, 1])
     masonry.block(
-      metal,
-      "#8c7054",
-      [side * 1.11, 3.4, -18.99],
-      [0.12, 2.38, 0.32],
+      polished,
+      "#484367",
+      [side * 1.25, 2.45, firstThroneStep - 3.07],
+      [0.22, 0.45, 1.3],
     );
-    masonry.block(
-      stone,
-      moulding,
-      [side * 1.02, 2.46, -18.58],
-      [0.29, 0.48, 1.19],
-    );
-  }
+  throne.dispose();
 
   // The walk begins in a ribbed passage. Further back it turns out of sight.
   const passageVault = pointedBand(4.49, 4.35, 2.83, 0.25, 11.18);
@@ -1167,16 +1108,10 @@ export function createIllfangHall() {
   masonry.finish(group);
   for (const shape of [
     shaft,
-    litShaft,
+    column,
+    canopy,
     cup,
     ring,
-    transverse,
-    fillet,
-    portico,
-    roof,
-    backArch,
-    niche,
-    recess,
     passageVault,
     passageRib,
     innerRib,
@@ -1261,7 +1196,7 @@ export function createIllfangHall() {
       }),
     ),
   );
-  group.add(windowLight());
+
   const motes = new THREE.Points(
     new THREE.BufferGeometry().setFromPoints(
       Array.from({ length: 36 }, () => {
@@ -1283,9 +1218,46 @@ export function createIllfangHall() {
   );
   group.add(motes);
 
-  const sky = new THREE.HemisphereLight("#b2c0e7", "#666573", 0.87);
-  const key = new THREE.DirectionalLight("#ffe0bf", 1.94);
-  key.position.set(-6, 9.3, 2.9);
+  // A low band of reflected light dissolves the far edges of the paving.
+  const fogImage = canvas(512, 128),
+    fogPixels = fogImage.createImageData(512, 128);
+  for (let y = 0; y < 128; y++)
+    for (let x = 0; x < 512; x++) {
+      const t = (127 - y) / 127;
+      const wind =
+        0.48 +
+        0.12 * Math.sin(x * 0.027 + t * 2.3) +
+        0.08 * Math.cos(x * 0.049 - t * 6.2) +
+        0.05 * Math.sin(x * 0.117 + t * 4.9);
+      const opacity =
+        Math.pow(Math.max(0, 1 - t / wind), 1.85) *
+        (0.72 + 0.13 * Math.cos(x * 0.031));
+      fogPixels.data.set(
+        [221, 226, 250, Math.round(opacity * 255)],
+        4 * (y * 512 + x),
+      );
+    }
+  fogImage.putImageData(fogPixels, 0, 0);
+  const haze = new THREE.MeshBasicMaterial({
+    map: texture(fogImage),
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    toneMapped: false,
+  });
+  for (const side of [-1, 1]) {
+    const cloud = new THREE.Mesh(new THREE.PlaneGeometry(wallSpan, 4.3), haze);
+    cloud.position.set(side * 8.82, 2.1, wallMid);
+    cloud.rotation.y = (-side * Math.PI) / 2;
+    group.add(cloud);
+  }
+  const distant = new THREE.Mesh(new THREE.PlaneGeometry(23.6, 4.3), haze);
+  distant.position.set(0, 2.1, rear + 0.5);
+  group.add(distant);
+
+  const sky = new THREE.HemisphereLight("#cbc7f6", "#7d7294", 0.74);
+  const key = new THREE.DirectionalLight("#f8e9e3", 2.32);
+  key.position.set(-8.6, 9.8, 3.0);
   key.target.position.set(0, 1.0, -5.8);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
@@ -1300,17 +1272,17 @@ export function createIllfangHall() {
   key.shadow.camera.updateProjectionMatrix();
   key.shadow.normalBias = 0.028;
   key.shadow.bias = -0.00035;
-  const rim = new THREE.DirectionalLight("#a5b9eb", 1.32);
-  rim.position.set(5.6, 6.9, -15);
+  const rim = new THREE.DirectionalLight("#c0b9ff", 2.08);
+  rim.position.set(7.6, 5.6, -14.5);
   rim.target.position.set(0, 2, -6);
   group.add(sky, key, key.target, rim, rim.target);
-  const warmBack = new THREE.PointLight("#ffad62", 120, 21, 2);
-  warmBack.position.set(0, 5.6, -16);
-  const frontFire = new THREE.PointLight("#ffb875", 75, 16, 2);
-  frontFire.position.set(-7.8, 3.7, 0.7);
+  const backGlass = new THREE.PointLight("#9eacf7", 116, 21, 2);
+  backGlass.position.set(0, 5.6, -16);
+  const sideGlass = new THREE.PointLight("#9ae2d8", 92, 19, 2);
+  sideGlass.position.set(-7.8, 3.7, 0.7);
   const passageLight = new THREE.PointLight("#ffb879", 53, 16.0, 2);
   passageLight.position.set(innerX - 1.3, 3.85, 30.6);
-  group.add(warmBack, frontFire, passageLight);
+  group.add(backGlass, sideGlass, passageLight);
 
   return {
     group,

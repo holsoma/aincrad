@@ -48,8 +48,8 @@ export const floors: FloorRecord[] = [
     scene: {
       title: "Illfang the Kobold Lord",
       work: "Episode 2 · Beater",
-      art: "/art/floors/illfang",
-      alt: "Asuna faces Illfang with her rapier drawn. Across the torchlit hall he holds an axe and round shield.",
+      art: "/art/chamber/illfang",
+      alt: "Illfang crouches between two rows of violet columns, an axe in one hand and a round shield beneath his gold shoulder guard.",
       description:
         "Diabel leads the first raid. Kirito has fought Illfang in the beta test, but when the Kobold Lord changes weapons, the pattern he remembers breaks.",
       source: episode(2),

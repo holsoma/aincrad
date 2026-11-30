@@ -122,6 +122,7 @@ const years: { year: number; entries: Entry[] }[] = [
           class="year-group"
           id={`year-${year}`}
           aria-labelledby={`heading-${year}`}
+          tabindex="-1"
         >
           <h2 id={`heading-${year}`}>{year}</h2>
           <ol class="date-list">
@@ -216,6 +217,10 @@ const years: { year: number; entries: Entry[] }[] = [
     </div>
   </div>
 </Base>
+
+<script>
+  import "../lib/reading-scroll";
+</script>
 
 <style>
   .chronicle {
