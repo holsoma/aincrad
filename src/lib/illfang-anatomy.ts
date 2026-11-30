@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { MarchingCubes } from "three/addons/objects/MarchingCubes.js";
+import { illfangCel } from "./illfang-material";
 
 type Point = [number, number, number];
 const size = 76;
@@ -26,13 +27,13 @@ function hidePaint() {
   }
   // Broken strokes follow the lay of the short coat. The back occupies the
   // other half of the atlas so the abdominal markings never project through it.
-  for (let i = 0; i < 27000; i++) {
+  for (let i = 0; i < 7500; i++) {
     const x = (sample() * 2 - 0.5) * span,
       y = sample() * span - 0.55;
     const localX = x > span / 2 ? x - span : x;
     const length = 0.012 + sample() * 0.045;
     c.strokeStyle =
-      sample() > 0.52 ? "rgba(236,145,115,.17)" : "rgba(51,26,43,.23)";
+      sample() > 0.52 ? "rgba(236,145,115,.07)" : "rgba(51,26,43,.09)";
     c.lineWidth = 0.003 + sample() * 0.007;
     c.beginPath();
     c.moveTo(x, y);
@@ -42,6 +43,33 @@ function hidePaint() {
   for (const side of [-1, 1]) {
     c.save();
     c.scale(side, 1);
+    // The flank stays in the arm's shadow in the braced pose. Leave narrow
+    // red planes along the ribs and a clear edge above the belly marking.
+    c.fillStyle = "#542637";
+    c.beginPath();
+    c.moveTo(0.1, 3.31);
+    c.bezierCurveTo(0.41, 3.13, 0.87, 3.14, 1.12, 3.43);
+    c.lineTo(1.24, 3.37);
+    c.lineTo(1.1, 2.93);
+    c.lineTo(0.76, 2.47);
+    c.lineTo(0.63, 2.35);
+    c.lineTo(0.68, 2.65);
+    c.lineTo(0.52, 2.83);
+    c.lineTo(0.77, 2.73);
+    c.lineTo(0.84, 2.8);
+    c.lineTo(0.53, 2.96);
+    c.lineTo(0.84, 2.86);
+    c.lineTo(0.91, 2.97);
+    c.lineTo(0.6, 3.07);
+    c.quadraticCurveTo(0.32, 3.09, 0.1, 3.31);
+    c.fill();
+    c.beginPath();
+    c.moveTo(1.31, 3.54);
+    c.bezierCurveTo(1.5, 3.19, 1.68, 2.9, 1.97, 2.85);
+    c.lineTo(2.02, 2.7);
+    c.lineTo(1.81, 2.65);
+    c.quadraticCurveTo(1.38, 2.94, 1.31, 3.54);
+    c.fill();
     // Broad, broken contours under the chest and thigh, as in the raid close-up.
     c.fillStyle = "rgba(60,21,37,.64)";
     c.beginPath();
@@ -109,12 +137,7 @@ function hidePaint() {
 /** Blend the muscle volumes before triangulating, so a shoulder and upper arm
  * share the same surface and continuous normals where they meet. */
 export function createIllfangAnatomy() {
-  const material = new THREE.MeshStandardMaterial({
-    map: hidePaint(),
-    roughness: 0.83,
-    metalness: 0.015,
-    vertexColors: true,
-  });
+  const material = illfangCel(hidePaint());
   const surface = new MarchingCubes(size, material, false, false, 42000);
   surface.isolation = 0;
   surface.field.fill(-1);
@@ -209,20 +232,8 @@ export function createIllfangAnatomy() {
         ? 0.13 * Math.max(0, -z) + 0.2 * underside + 0.56 * forearm
         : 0.8 * (1 - THREE.MathUtils.smoothstep(y, 0.5, 1.54)) +
           0.14 * underside;
-      const length =
-        Math.hypot(normals[p], normals[p + 1], normals[p + 2]) || 1;
-      const facing =
-        (-0.58 * normals[p] + 0.65 * normals[p + 1] + 0.49 * normals[p + 2]) /
-        length;
-      const planes =
-        0.32 + 0.68 * THREE.MathUtils.smoothstep(facing, 0.035, 0.3);
-      const tint =
-        planes * (1 - soot) +
-        0.013 * Math.sin(11 * x + 4 * y) * Math.sin(15 * z - 8 * y);
-      colors.set(
-        [tint, tint * (0.83 + 0.17 * planes), tint * (1.1 - 0.1 * planes)],
-        p,
-      );
+      const tint = 1 - soot;
+      colors.set([tint, tint * (1 - 0.1 * soot), tint * (1 + 0.16 * soot)], p);
     }
     geom.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     geom.setAttribute("normal", new THREE.BufferAttribute(normals, 3));

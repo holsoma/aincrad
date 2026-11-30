@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { createIllfangAnatomy } from "./illfang-anatomy";
+import { sculptIllfangHead } from "./illfang-head";
+import { illfangCel } from "./illfang-material";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 type Point = [number, number, number];
@@ -8,7 +10,6 @@ type Surface = "hide" | "metal" | "eye";
 
 const red = 0x9e3e46;
 const darkRed = 0x642d39;
-const binding = 0x271e25;
 const brass = 0xb1914b;
 const bone = 0xebd598;
 
@@ -68,22 +69,12 @@ export function createIllfang() {
   const group = new THREE.Group();
   group.name = "Illfang the Kobold Lord";
   const surfaces = {
-    hide: new THREE.MeshStandardMaterial({
+    hide: illfangCel(),
+    metal: illfangCel(null, true),
+    eye: new THREE.MeshBasicMaterial({
       vertexColors: true,
-      roughness: 0.87,
+      toneMapped: false,
       side: THREE.DoubleSide,
-    }),
-    metal: new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.46,
-      metalness: 0.53,
-      side: THREE.DoubleSide,
-    }),
-    eye: new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      emissive: 0xed3f43,
-      emissiveIntensity: 0.65,
-      roughness: 0.32,
     }),
   };
   const batches = new Map<THREE.Group, Map<Surface, THREE.BufferGeometry[]>>();
@@ -286,355 +277,9 @@ export function createIllfang() {
       0x584151,
     );
   const head = joint(spine, "Head", [0, 3.98, 0.15]);
-  head.scale.set(1.08, 1.12, 1.35);
-  form(
-    head,
-    red,
-    [
-      [0, -0.17, -0.075, 0.35, 0.32],
-      [0, 0.11, -0.06, 0.42, 0.42],
-      [0, 0.29, -0.045, 0.47, 0.4],
-      [0, 0.48, -0.07, 0.445, 0.355],
-      [0, 0.66, -0.075, 0.33, 0.255],
-      [0, 0.75, -0.09, 0.16, 0.15],
-    ],
-    18,
-  );
-  for (const s of [-1, 1]) {
-    form(
-      head,
-      darkRed,
-      [
-        [s * 0.28, 0.53, -0.12, 0.156, 0.128],
-        [s * 0.35, 0.7, -0.17, 0.162, 0.102],
-        [s * 0.48, 0.78, -0.206, 0.1, 0.069],
-        [s * 0.55, 0.88, -0.29, 0.034, 0.034],
-        [s * 0.595, 0.96, -0.34, 0.005, 0.008],
-      ],
-      10,
-    );
-    form(
-      head,
-      0x803f44,
-      [
-        [s * 0.32, 0.65, -0.058, 0.085, 0.027],
-        [s * 0.383, 0.8, -0.086, 0.082, 0.022],
-        [s * 0.49, 0.84, -0.21, 0.032, 0.013],
-        [s * 0.54, 0.9, -0.27, 0.003, 0.003],
-      ],
-      8,
-    );
-    for (let i = 0; i < 3; i++) {
-      const h = 0.47 - i * 0.16;
-      form(
-        head,
-        i === 1 ? darkRed : 0x883529,
-        [
-          [s * 0.23, h, 0, 0.16, 0.21],
-          [s * 0.36, h - 0.065, -0.06, 0.143, 0.165],
-          [s * (0.575 - i * 0.03), h - 0.225, -0.19, 0.006, 0.009],
-        ],
-        9,
-      );
-    }
-    oval(
-      head,
-      binding,
-      [s * 0.309, 0.427, 0.215],
-      [0.16, 0.072, 0.077],
-      [0, s * 0.6, s * 0.17],
-    );
-    oval(
-      head,
-      0xf15a42,
-      [s * 0.322, 0.425, 0.259],
-      [0.137, 0.055, 0.063],
-      [0, s * 0.68, s * 0.18],
-      "eye",
-    );
-    oval(
-      head,
-      0x25191a,
-      [s * 0.335, 0.427, 0.308],
-      [0.024, 0.05, 0.018],
-      [0, s * 0.65, 0],
-    );
-    form(
-      head,
-      darkRed,
-      [
-        [s * 0.108, 0.438, 0.33, 0.068, 0.057],
-        [s * 0.253, 0.484, 0.3, 0.097, 0.097],
-        [s * 0.397, 0.515, 0.18, 0.086, 0.095],
-        [s * 0.45, 0.492, 0.08, 0.035, 0.045],
-      ],
-      10,
-    );
-  }
-  // A separate jaw leaves a real opening beneath the muzzle and behind the fangs.
+  head.scale.set(1.08, 1.12, 1.22);
   const jaw = joint(head, "Lower jaw");
-  oval(head, 0x35232a, [0, 0.166, 0.3], [0.246, 0.165, 0.13]);
-  form(
-    jaw,
-    darkRed,
-    [
-      [0, 0.1, -0.02, 0.33, 0.185],
-      [0, 0.08, 0.18, 0.31, 0.162],
-      [0, 0.061, 0.4, 0.285, 0.117],
-      [0, 0.085, 0.6, 0.251, 0.09],
-      [0, 0.118, 0.716, 0.157, 0.055],
-    ],
-    16,
-  );
-  form(
-    jaw,
-    0x44232a,
-    [
-      [0, 0.17, 0.17, 0.3, 0.12],
-      [0, 0.151, 0.41, 0.28, 0.067],
-      [0, 0.143, 0.6, 0.219, 0.038],
-      [0, 0.154, 0.68, 0.137, 0.02],
-    ],
-    14,
-  );
-  oval(jaw, 0x925259, [0, 0.174, 0.434], [0.163, 0.042, 0.203]);
-  form(
-    head,
-    0xa94146,
-    [
-      [0, 0.381, 0.14, 0.336, 0.2],
-      [0, 0.345, 0.32, 0.305, 0.17],
-      [0, 0.321, 0.49, 0.268, 0.131],
-      [0, 0.309, 0.66, 0.236, 0.107],
-      [0, 0.321, 0.761, 0.174, 0.079],
-    ],
-    16,
-  );
-  form(
-    head,
-    0x482c35,
-    [
-      [0, 0.361, 0.682, 0.153, 0.062],
-      [0, 0.363, 0.731, 0.178, 0.07],
-      [0, 0.342, 0.775, 0.15, 0.058],
-      [0, 0.339, 0.793, 0.11, 0.035],
-    ],
-    12,
-  );
-  for (const s of [-1, 1]) {
-    oval(
-      head,
-      0x261d21,
-      [s * 0.093, 0.371, 0.767],
-      [0.038, 0.019, 0.014],
-      [0, s * 0.3, s * 0.22],
-    );
-    for (const z of [0.34, 0.452, 0.595]) {
-      const x = s * (0.3 - (z - 0.34) * 0.25);
-      const size = z > 0.5 ? 0.243 : 0.127;
-      form(
-        head,
-        bone,
-        [
-          [x, 0.252, z, 0.041, 0.044],
-          [x + s * 0.007, 0.21, z + 0.007, 0.04, 0.039],
-          [x - s * 0.01, 0.252 - size, z - 0.018, 0.003, 0.004],
-        ],
-        8,
-      );
-    }
-    form(
-      jaw,
-      bone,
-      [
-        [s * 0.22, 0.137, 0.629, 0.035, 0.037],
-        [s * 0.23, 0.2, 0.64, 0.028, 0.027],
-        [s * 0.21, 0.248, 0.625, 0.003, 0.004],
-      ],
-      8,
-    );
-  }
-  for (const x of [-0.14, -0.054, 0.054, 0.14]) {
-    const z = 0.703 - Math.abs(x) * 0.18;
-    form(
-      head,
-      bone,
-      [
-        [x, 0.273, z, 0.048, 0.052],
-        [x, 0.226, z + 0.007, 0.044, 0.039],
-        [x * 0.95, 0.164 + Math.abs(x) * 0.1, z - 0.008, 0.011, 0.016],
-      ],
-      9,
-    );
-    form(
-      jaw,
-      bone,
-      [
-        [x, 0.151, z - 0.02, 0.034, 0.035],
-        [x, 0.19, z - 0.014, 0.03, 0.026],
-        [x * 0.97, 0.217, z - 0.013, 0.006, 0.01],
-      ],
-      8,
-    );
-  }
-  for (let i = 0; i < 6; i++) {
-    const y = 0.62 - i * 0.113,
-      z = -0.21 - i * 0.022;
-    form(
-      head,
-      0x562c32,
-      [
-        [0, y, z, 0.12, 0.11],
-        [0, y + 0.07, z - 0.09, 0.099, 0.07],
-        [0, y + 0.13, z - 0.27, 0.005, 0.006],
-      ],
-      8,
-    );
-  }
-
-  // Folded, overhanging locks break the outline from the nape to the shoulder blades.
-  function furLock(
-    root: Point,
-    tip: Point,
-    width: number,
-    thick: number,
-    shade: number,
-  ) {
-    const [x, y, z] = root,
-      [tx, ty, tz] = tip;
-    const angle = Math.atan2(x, z + 0.15);
-    const dx = Math.cos(angle),
-      dz = -Math.sin(angle);
-    const ox = Math.sin(angle),
-      oz = Math.cos(angle);
-    const vertices: number[] = [],
-      indices: number[] = [];
-    for (const [t, w] of [
-      [0, 0.55],
-      [0.29, 1],
-      [0.64, 0.79],
-      [0.84, 0.4],
-      [1, 0.012],
-    ]) {
-      const bend = Math.sin(t * Math.PI);
-      const cx = x + (tx - x) * t + ox * bend * 0.066,
-        cy = y + (ty - y) * t + bend * 0.085,
-        cz = z + (tz - z) * t + oz * bend * 0.06;
-      for (const [across, ridge] of [
-        [-1, 0],
-        [-0.17, 0.92],
-        [1, 0.03],
-        [0.1, -0.28],
-      ]) {
-        vertices.push(
-          cx + width * w * across * dx + ox * thick * ridge * w,
-          cy + 0.018 * across * w,
-          cz + width * w * across * dz + oz * thick * ridge * w,
-        );
-      }
-    }
-    for (let j = 0; j < 4; j++)
-      for (let k = 0; k < 4; k++) {
-        const a = j * 4 + k,
-          b = j * 4 + ((k + 1) % 4);
-        indices.push(a, b, b + 4, a, b + 4, a + 4);
-      }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-    g.setIndex(indices);
-    const planes = g.toNonIndexed();
-    planes.computeVertexNormals();
-    g.dispose();
-    add(head, planes, shade);
-  }
-  const coat = [0x37362b, 0x55522f, 0x716e3e, 0x392f28, 0x79743e, 0x5b4e30];
-  form(
-    head,
-    0x45402c,
-    [
-      [0, 0.79, -0.26, 0.26, 0.22],
-      [0, 0.64, -0.28, 0.46, 0.37],
-      [0, 0.39, -0.27, 0.56, 0.41],
-      [0, 0.1, -0.34, 0.65, 0.41],
-      [0, -0.22, -0.41, 0.68, 0.34],
-      [0, -0.49, -0.51, 0.44, 0.16],
-    ],
-    20,
-  );
-  for (let tier = 0; tier < 3; tier++)
-    for (let i = 0; i <= 14; i++) {
-      const a =
-        0.98 +
-        ((Math.PI * 2 - 1.96) * i) / 14 +
-        0.045 * Math.sin(i * 4.7 + tier);
-      const rx = Math.sin(a),
-        rz = Math.cos(a),
-        n = Math.sin(i * 19.41 + tier * 4.8);
-      const y = 0.51 - tier * 0.27,
-        spread = 0.78 + tier * 0.147;
-      if (tier > 0 && rz > 0.13) continue;
-      furLock(
-        [rx * 0.32, y, rz * 0.24 - 0.09],
-        [
-          rx * (spread + 0.11 * n),
-          y - 0.63 - 0.14 * n,
-          rz * (0.65 + tier * 0.15) - 0.3 - tier * 0.12,
-        ],
-        0.19 + 0.028 * n,
-        0.09,
-        coat[(i + 2 * tier) % coat.length],
-      );
-    }
-  for (let j = 0; j < 2; j++)
-    for (let i = -5; i <= 5; i++) {
-      const u = i / 5,
-        lift = 1 - Math.abs(u) * 0.44;
-      furLock(
-        [u * 0.36, 0.44 + j * 0.11, -0.085 - j * 0.11],
-        [
-          u * (0.81 + 0.09 * j),
-          0.63 + 0.52 * lift - 0.17 * j + 0.046 * Math.cos(i * 4.3),
-          -0.71 - 0.15 * j - 0.17 * lift,
-        ],
-        0.17,
-        0.108,
-        coat[(i + 5 + 3 * j) % 6],
-      );
-    }
-  // A tapering forehead blaze runs between the eyes, under the darker fur line.
-  form(
-    head,
-    0x30303a,
-    [
-      [0, 0.32, 0.4, 0.038, 0.035],
-      [0, 0.43, 0.338, 0.16, 0.06],
-      [0, 0.55, 0.248, 0.25, 0.075],
-      [0, 0.68, 0.09, 0.26, 0.1],
-      [0, 0.73, -0.08, 0.19, 0.065],
-    ],
-    14,
-  );
-  for (const side of [-1, 1]) {
-    form(
-      head,
-      0x393739,
-      [
-        [side * 0.1, 0.46, 0.34, 0.043, 0.043],
-        [side * 0.27, 0.51, 0.271, 0.062, 0.06],
-        [side * 0.4, 0.53, 0.125, 0.055, 0.049],
-        [side * 0.45, 0.5, 0.035, 0.017, 0.026],
-      ],
-      10,
-    );
-    for (let i = 0; i < 4; i++)
-      furLock(
-        [side * (0.28 + i * 0.027), 0.41 - i * 0.08, 0.14],
-        [side * (0.52 + i * 0.038), 0.16 - i * 0.16, -0.12 - i * 0.038],
-        0.088,
-        0.06,
-        coat[(i + 2) % 6],
-      );
-  }
+  const tongue = sculptIllfangHead(head, jaw, add);
 
   const wrists: THREE.Group[] = [];
   for (const side of [-1, 1]) {
@@ -1010,8 +655,9 @@ export function createIllfang() {
     );
     const roar = Math.pow(Math.max(0, Math.cos(elapsed * 0.67)), 6);
     head.rotation.y = -0.42 + 0.075 * Math.sin(elapsed * 0.46) + 0.38 * look;
-    head.rotation.x = 0.14 - 0.76 * roar - 0.016 * breath;
-    jaw.rotation.x = 0.22 + 0.41 * roar + 0.024 * breath;
+    head.rotation.x = 0.14 - 0.61 * roar - 0.016 * breath;
+    jaw.rotation.x = 0.078 + 0.69 * roar + 0.018 * breath;
+    tongue.rotation.x = -0.59 * roar;
     wrists[0].rotation.z = 0.023 * breath;
     wrists[1].rotation.x = 0.024 * Math.sin(elapsed * 0.77);
     tail.rotation.y = 0.14 * Math.sin(elapsed * 0.79);
