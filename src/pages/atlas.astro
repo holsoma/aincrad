@@ -1,4 +1,5 @@
 ---
+import { sitePath } from "../lib/site-path";
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import { floors, floorURL } from "../data/site";
@@ -17,7 +18,7 @@ const formatFloor = (n: number) => String(n).padStart(2, "0");
       <aside class="floor-index" aria-label="Aincrad floor index">
         <h1>Floor atlas</h1>
         <nav class="floor-picker" aria-label="Choose a floor">
-          <a href="/atlas/#exterior" data-floor="0" aria-current="true">
+          <a href={sitePath("/atlas/#exterior")} data-floor="0" aria-current="true">
             <span class="index-number">
               <Icon name="cube" size={16} />
             </span>
@@ -72,7 +73,7 @@ const formatFloor = (n: number) => String(n).padStart(2, "0");
                 class="model-poster"
                 width="1065"
                 height="976"
-                src="/art/model.webp"
+                src={sitePath("/art/model.webp")}
                 alt="Aincrad in elevation, from the rocky underside to its red summit."
               />
             </div>

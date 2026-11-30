@@ -1,4 +1,5 @@
 ---
+import { sitePath } from "../lib/site-path";
 import Base from "../layouts/Base.astro";
 ---
 
@@ -6,7 +7,7 @@ import Base from "../layouts/Base.astro";
   <section class="missing">
     <div class="missing-copy">
       <h1>Floor not found</h1>
-      <a href="/">Return to the castle</a>
+      <a href={sitePath("/")}>Return to the castle</a>
     </div>
   </section>
 </Base>

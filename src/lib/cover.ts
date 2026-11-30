@@ -1,3 +1,4 @@
+import { sitePath } from "./site-path";
 import { gsap } from "gsap";
 import {
   plates,
@@ -23,7 +24,7 @@ let sceneImage = pan.querySelector<HTMLPictureElement>("picture")!;
 
 function updateMatte() {
   const art = foreground.querySelector("[data-matte-art]")!;
-  if (wide.matches) art.setAttribute("href", "/art/dusk-exterior.webp");
+  if (wide.matches) art.setAttribute("href", sitePath("/art/dusk-exterior.webp"));
   else art.removeAttribute("href");
 }
 updateMatte();
@@ -35,12 +36,12 @@ function makePicture(index: number) {
   picture.className = "scene-image";
   const source = document.createElement("source");
   source.media = portraitMedia;
-  source.srcset = "/art/" + scene.file + "-small.webp";
+  source.srcset = sitePath(`/art/${scene.file}-small.webp`);
   const image = new Image();
   image.alt = scene.alt;
   image.decoding = "async";
   picture.append(source, image);
-  image.src = "/art/" + scene.file + ".webp";
+  image.src = sitePath(`/art/${scene.file}.webp`);
   return { picture, image };
 }
 

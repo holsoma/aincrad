@@ -2,10 +2,11 @@
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 
-// https://astro.build/config
+const deployment = process.env.SITE_URL ? new URL(process.env.SITE_URL) : undefined;
 export default defineConfig({
-  site: process.env.SITE_URL,
-  integrations: process.env.SITE_URL ? [sitemap()] : [],
+  site: deployment?.origin,
+  base: deployment?.pathname,
+  integrations: deployment ? [sitemap()] : [],
   devToolbar: { enabled: false },
   build: { inlineStylesheets: "always" },
 });

@@ -1,3 +1,4 @@
+import { sitePath } from "../lib/site-path";
 export const portraitMedia = "(max-width: 700px), (orientation: portrait)";
 export const landscapeMedia = "(min-width: 701px) and (orientation: landscape)";
 
@@ -32,4 +33,4 @@ export const plates = [
 ] as const;
 
 export const floorLink = (floor: number | null) =>
-  floor === null ? "/atlas/" : "/atlas/?floor=" + floor;
+  floor === null ? sitePath("/atlas/") : sitePath(`/atlas/?floor=${floor}`);

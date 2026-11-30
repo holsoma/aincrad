@@ -1,4 +1,5 @@
 ---
+import { sitePath } from "../lib/site-path";
 import Base from "../layouts/Base.astro";
 
 type Entry = {
@@ -98,9 +99,9 @@ const years: { year: number; entries: Entry[] }[] = [
   <div class="chronicle">
     <header class="chronicle-cover">
       <picture class="cover-image">
-        <source media="(max-width: 760px)" srcset="/art/dusk-town-small.webp" />
+        <source media="(max-width: 760px)" srcset={sitePath("/art/dusk-town-small.webp")} />
         <img
-          src="/art/dusk-town.webp"
+          src={sitePath("/art/dusk-town.webp")}
           width="1672"
           height="941"
           alt="Lanterns illuminate the Town of Beginnings beneath the iron ceiling of the next floor."
@@ -135,16 +136,16 @@ const years: { year: number; entries: Entry[] }[] = [
                   {entry.date === "2024-10-25" && (
                     <a
                       class="cabin-still"
-                      href="/atlas/?floor=22#illustration-22"
+                      href={sitePath("/atlas/?floor=22#illustration-22")}
                       aria-label="Explore the lakeside cabin on floor 22"
                     >
                       <picture>
                         <source
                           media="(max-width:760px)"
-                          srcset="/art/dusk-cabin-small.webp"
+                          srcset={sitePath("/art/dusk-cabin-small.webp")}
                         />
                         <img
-                          src="/art/dusk-cabin.webp"
+                          src={sitePath("/art/dusk-cabin.webp")}
                           alt="A small timber cabin stands beside the dark lake."
                           width="1672"
                           height="941"
@@ -165,7 +166,7 @@ const years: { year: number; entries: Entry[] }[] = [
                     {entry.scene && (
                       <a
                         class="scene-link"
-                        href={`/atlas/?floor=${entry.scene.floor}#illustration-${entry.scene.floor}`}
+                        href={sitePath(`/atlas/?floor=${entry.scene.floor}#illustration-${entry.scene.floor}`)}
                       >
                         {entry.scene.label} <span aria-hidden="true">→</span>
                       </a>
@@ -188,13 +189,13 @@ const years: { year: number; entries: Entry[] }[] = [
                       <p>
                         The <i>Progressive</i> film{" "}
                         <i>Aria of a Starless Night</i> follows{" "}
-                        <a href="/atlas/?floor=1&perspective=asuna#illustration-asuna-1">
+                        <a href={sitePath("/atlas/?floor=1&perspective=asuna#illustration-asuna-1")}>
                           Asuna on floor 1
                         </a>
                         , from her first lessons with Mito to the raid on
                         Illfang. In <i>Scherzo of Deep Night</i>, she and Kirito
                         gather a party to face{" "}
-                        <a href="/atlas/?floor=5&perspective=asuna#illustration-asuna-5">
+                        <a href={sitePath("/atlas/?floor=5&perspective=asuna#illustration-asuna-5")}>
                           Fuscus on floor 5
                         </a>
                         .

@@ -1,3 +1,4 @@
+import { sitePath } from "../lib/site-path";
 export interface SourceLink {
   title: string;
   url: string;
@@ -48,7 +49,7 @@ export const floors: FloorRecord[] = [
     scene: {
       title: "Illfang the Kobold Lord",
       work: "Episode 2 · Beater",
-      art: "/art/chamber/illfang",
+      art: sitePath("/art/chamber/illfang"),
       alt: "Illfang crouches between two rows of violet columns, an axe in one hand and a round shield beneath his gold shoulder guard.",
       description:
         "Diabel leads the first raid. Kirito has fought Illfang in the beta test, but when the Kobold Lord changes weapons, the pattern he remembers breaks.",
@@ -65,7 +66,7 @@ export const floors: FloorRecord[] = [
     asuna: {
       title: "Before she was the Flash",
       work: "Progressive · Aria of a Starless Night",
-      art: "/art/floors/asuna-first-floor",
+      art: sitePath("/art/floors/asuna-first-floor"),
       alt: "Mito watches as Asuna extends her rapier beneath the overhanging floor of Aincrad.",
       description:
         "The television episode meets Asuna at the raid meeting. Aria starts earlier. Her classmate Mito introduces her to SAO, and Asuna has to learn how to use a rapier before she can offer to fight beside Kirito.",
@@ -80,7 +81,7 @@ export const floors: FloorRecord[] = [
     scene: {
       title: "Fuscus the Vacant Colossus",
       work: "Progressive · Scherzo of Deep Night",
-      art: "/art/floors/fuscus",
+      art: sitePath("/art/floors/fuscus"),
       alt: "A stone fist rises from the blue-lit paving in front of Asuna.",
       description:
         "The raiders search the chamber for a boss. The stone beneath their feet is part of it. Fuscus rises in pieces, scattering the party across the floor.",
@@ -92,7 +93,7 @@ export const floors: FloorRecord[] = [
     asuna: {
       title: "What Asuna overhears",
       work: "Progressive · Scherzo of Deep Night",
-      art: "/art/floors/asuna-fifth-floor",
+      art: sitePath("/art/floors/asuna-fifth-floor"),
       alt: "Argo points out a passage to Asuna among the broken arches of the fifth-floor ruins.",
       description:
         "The television series skips this floor. In Scherzo, Asuna can turn to Argo for information. In the ruins she overhears a plot to turn two guilds against each other. Reaching the boss first becomes a way to stop a fight between players.",
@@ -107,7 +108,7 @@ export const floors: FloorRecord[] = [
     scene: {
       title: "A house by the lake",
       work: "Episode 11 · The Girl of Morning Dew",
-      art: "/art/dusk-cabin",
+      art: sitePath("/art/dusk-cabin"),
       alt: "A cabin window lights the edge of a quiet lake in the woods of floor 22.",
       description:
         "Asuna takes leave from the Knights of the Blood Oath. She and Kirito move into a log cabin in the woods, far below the front line.",
@@ -128,7 +129,7 @@ export const floors: FloorRecord[] = [
     scene: {
       title: "Agil’s shop",
       work: "Episode 10 · Crimson Killing Intent",
-      art: "/art/floors/algade",
+      art: sitePath("/art/floors/algade"),
       alt: "Agil stands behind his wooden counter, with lanterns burning along the Algade street outside.",
       description:
         "In Algade, Kirito changes into the uniform of the Knights of the Blood Oath. Asuna finally learns why he has spent so much of the game alone.",
@@ -149,7 +150,7 @@ export const floors: FloorRecord[] = [
     scene: {
       title: "The Gleam Eyes",
       work: "Episode 9 · The Blue-Eyed Demon",
-      art: "/art/floors/gleam-eyes",
+      art: sitePath("/art/floors/gleam-eyes"),
       alt: "The horned Gleam Eyes holds a broad sword over the raid party in a hall lit by blue flames.",
       description:
         "Kirito and Asuna retreat after their first glimpse of the boss. When soldiers from the Army enter the chamber, Asuna hears their cries and runs back in.",
@@ -170,7 +171,7 @@ export const floors: FloorRecord[] = [
     scene: {
       title: "The Skull Reaper",
       work: "Episodes 13 and 14 · Aincrad",
-      art: "/art/floors/skull-reaper",
+      art: sitePath("/art/floors/skull-reaper"),
       alt: "The Skull Reaper hangs from the ceiling, its two front scythes poised above the raid party.",
       description:
         "The raid leaves Collinia together. Inside the chamber, the doors close and the danger comes from overhead. Teleport crystals cannot get the party out.",
@@ -191,7 +192,7 @@ export const floors: FloorRecord[] = [
     scene: {
       title: "The Ruby Palace",
       work: "Sword Art Online the Movie · Ordinal Scale",
-      art: "/art/floors/ruby-palace",
+      art: sitePath("/art/floors/ruby-palace"),
       alt: "A crimson palace rises above the last inhabited tier of the floating castle.",
       description:
         "The palace crowns Aincrad’s hundredth floor. It is the destination Kayaba sets for the players at the start of the game.",
@@ -204,9 +205,9 @@ export const floors: FloorRecord[] = [
 ];
 
 export function floorURL(number: number, asuna = false, model = false) {
-  if (!number) return "/atlas/";
+  if (!number) return sitePath("/atlas/");
   const query = new URLSearchParams({ floor: String(number) });
   if (asuna) query.set("perspective", "asuna");
   if (model) query.set("view", "model");
-  return "/atlas/?" + query;
+  return sitePath(`/atlas/?${query}`);
 }

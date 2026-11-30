@@ -1,3 +1,4 @@
+import { sitePath } from "./site-path";
 import { floors, floorURL, type FloorRecord } from "../data/site";
 import type { AincradViewer } from "./viewer";
 import type { RaidChamber, WalkDirection } from "./raid-chamber";
@@ -132,7 +133,7 @@ function updateModelTools() {
       : "Still view";
   if (atlas.dataset.mode !== "model" || interactive) return;
   const number = current.model ? current.number : 0;
-  const path = number ? "/art/model-" + number + ".webp" : "/art/model.webp";
+  const path = number ? sitePath(`/art/model-${number}.webp`) : sitePath("/art/model.webp");
   if (poster.getAttribute("src") !== path) poster.src = path;
   poster.alt = number
     ? "A gold ring marks floor " + number + " on the exterior of Aincrad."

@@ -1,4 +1,5 @@
 ---
+import { sitePath } from "../lib/site-path";
 import Base from "../layouts/Base.astro";
 import CastleTitle from "../components/CastleTitle.astro";
 import Foreground from "../components/Foreground.astro";
@@ -23,7 +24,7 @@ const exterior = plates[0];
     slot="head"
     rel="preload"
     as="image"
-    href="/art/dusk-exterior-small.webp"
+    href={sitePath("/art/dusk-exterior-small.webp")}
     media={portraitMedia}
     fetchpriority="high"
   />
@@ -31,7 +32,7 @@ const exterior = plates[0];
     slot="head"
     rel="preload"
     as="image"
-    href="/art/dusk-exterior.webp"
+    href={sitePath("/art/dusk-exterior.webp")}
     media={landscapeMedia}
     fetchpriority="high"
   />
@@ -42,10 +43,10 @@ const exterior = plates[0];
           <picture class="scene-image">
             <source
               media={portraitMedia}
-              srcset="/art/dusk-exterior-small.webp"
+              srcset={sitePath("/art/dusk-exterior-small.webp")}
             />
             <img
-              src="/art/dusk-exterior.webp"
+              src={sitePath("/art/dusk-exterior.webp")}
               alt={exterior.alt}
               width="1672"
               height="941"
@@ -91,7 +92,7 @@ const exterior = plates[0];
         >
           <span class="location-thumb" aria-hidden="true">
             <img
-              src={"/art/" + place.file + "-thumb.webp"}
+              src={sitePath(`/art/${place.file}-thumb.webp`)}
               width="200"
               height="112"
               alt={place.alt}
@@ -105,7 +106,7 @@ const exterior = plates[0];
           </span>
         </a>
       ))}
-      <a class="chronicle-shortcut" href="/chronicle/">
+      <a class="chronicle-shortcut" href={sitePath("/chronicle/")}>
         Chronicle <Icon name="forward" size={16} />
       </a>
     </nav>

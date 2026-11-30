@@ -21,7 +21,7 @@ npm run build
 npm run preview
 ```
 
-Astro writes the static site to `dist/`. To host it, set `SITE_URL` to the chosen HTTPS origin before building. This enables canonical URLs and the sitemap. Serve the contents of `dist/` at the domain root and configure the host to use `404.html` for missing pages. The repository contains no deployment workflow.
+Pushes to `main` build and publish the site on [GitHub Pages](https://holsoma.github.io/aincrad/). To build for another host, set `SITE_URL` to the full public URL, including any project path. Astro writes the site to `dist/`.
 
 ## Explore
 

@@ -1,3 +1,4 @@
+import { sitePath } from "./site-path";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -544,7 +545,7 @@ function loadStone(material: THREE.MeshStandardMaterial) {
     ["normalMap", "stone-normal.webp"],
   ] as const) {
     const pending = loader.load(
-      "/art/chamber/" + file,
+      sitePath(`/art/chamber/${file}`),
       (map) => {
         if (discarded) {
           map.dispose();

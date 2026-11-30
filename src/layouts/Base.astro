@@ -1,4 +1,5 @@
 ---
+import { sitePath } from "../lib/site-path";
 import Icon from "../components/Icon.astro";
 import BladeMark from "../components/BladeMark.astro";
 import "../styles/global.css";
@@ -8,7 +9,7 @@ interface Props {
   title: string;
   description: string;
   section?: string;
-  image?: string;
+  image?: `/${string}`;
 }
 const {
   title,
@@ -17,11 +18,11 @@ const {
   image = "/art/social-cover.jpg",
 } = Astro.props;
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
-const socialImage = Astro.site ? new URL(image, Astro.site).href : image;
+const socialImage = Astro.site ? new URL(sitePath(image), Astro.site).href : sitePath(image);
 const nav = [
-  { path: "/", name: "Aincrad", id: "overview" },
-  { path: "/atlas/", name: "Floor atlas", id: "atlas" },
-  { path: "/chronicle/", name: "Chronicle", id: "chronicle" },
+  { path: sitePath("/"), name: "Aincrad", id: "overview" },
+  { path: sitePath("/atlas/"), name: "Floor atlas", id: "atlas" },
+  { path: sitePath("/chronicle/"), name: "Chronicle", id: "chronicle" },
 ];
 ---
 
@@ -39,7 +40,7 @@ const nav = [
     <meta property="og:image" content={socialImage} />
     <meta name="twitter:card" content="summary_large_image" />
     {canonical && <link rel="canonical" href={canonical} />}
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={sitePath("/favicon.svg")} />
     <script
       type="application/ld+json"
       set:html={JSON.stringify({
@@ -60,7 +61,7 @@ const nav = [
     </a>
     <div class="route-veil" aria-hidden="true"></div>
     <header class="masthead">
-      <a class="brand" href="/" aria-label="Sword Art Online, Aincrad home">
+      <a class="brand" href={sitePath("/")} aria-label="Sword Art Online, Aincrad home">
         <BladeMark />
         <span>Sword Art Online</span>
       </a>
@@ -115,7 +116,7 @@ const nav = [
     >
       <div class="menu-shell">
         <div class="menu-top">
-          <a class="brand" href="/">
+          <a class="brand" href={sitePath("/")}>
             <BladeMark />
             <span>Sword Art Online</span>
           </a>
@@ -147,7 +148,7 @@ const nav = [
     </main>
     {section !== "overview" && (
       <footer class="footer">
-        <a class="brand" href="/">
+        <a class="brand" href={sitePath("/")}>
           <BladeMark />
           <span>Aincrad</span>
         </a>
