@@ -151,7 +151,9 @@ export function mountRaidChamber(
   let elapsed = 0;
   let shadowTime = -1;
   let renderTime = 0;
-  let entryTime = 0;
+  let lastFrame = performance.now();
+  let entryStarted = 0;
+  let entryDeadline: number | undefined;
   let arrived: (() => void) | undefined;
   let pointer: { id: number; x: number; y: number } | undefined;
   const keys = new Set<string>();
@@ -228,6 +230,7 @@ export function mountRaidChamber(
 
   function finishEntry() {
     if (!arrived) return;
+    window.clearTimeout(entryDeadline);
     world.setGate(1);
     resetView();
     renderer.shadowMap.needsUpdate = true;
@@ -236,9 +239,11 @@ export function mountRaidChamber(
     resolve();
   }
 
-  function entry(delta: number) {
-    entryTime = Math.min(entryTime + delta, entryDuration);
-    const t = entryTime / entryDuration;
+  function entry() {
+    const t = Math.min(
+      1,
+      (performance.now() - entryStarted) / (1000 * entryDuration),
+    );
     const travel = THREE.MathUtils.smootherstep(t, 0, 1);
     const turnInside = THREE.MathUtils.smootherstep(t, 0.5, 1);
     world.setGate(THREE.MathUtils.smootherstep(t, 0.025, 0.52));
@@ -266,11 +271,18 @@ export function mountRaidChamber(
     );
   const interval = compact || software ? 1 / 30 : 1 / 60;
   let lowResolution = false;
-  function tick(_time: number, deltaMs: number) {
-    const delta = Math.min(deltaMs / 1000, 0.16);
+  function tick() {
+    const now = performance.now();
+    const delta = Math.min((now - lastFrame) / 1000, 0.4);
+    lastFrame = now;
     renderTime += delta;
-    if (arrived) entry(delta);
-    else if (keys.size || buttons.size) walking(Math.min(delta, 0.12));
+    if (arrived) entry();
+    else if (keys.size || buttons.size) {
+      // Preserve walking speed on a slow frame while checking walls and
+      // individual stair risers at short intervals.
+      const steps = Math.max(1, Math.ceil(delta / 0.06));
+      for (let step = 0; step < steps && running; step++) walking(delta / steps);
+    }
     if (software) {
       const travelling = Boolean(
         arrived || keys.size || buttons.size || pointer,
@@ -300,6 +312,7 @@ export function mountRaidChamber(
     running = shouldRun;
     if (running) {
       dirty = true;
+      lastFrame = performance.now();
       gsap.ticker.add(tick);
     } else {
       gsap.ticker.remove(tick);
@@ -312,7 +325,7 @@ export function mountRaidChamber(
     const { clientWidth: width, clientHeight: height } = mount;
     if (destroyed || !width || !height) return;
     const pixelBudget = lowResolution
-      ? 290000
+      ? 130000
       : compact || software
         ? 560000
         : 1350000;
@@ -472,7 +485,7 @@ export function mountRaidChamber(
         !document.hidden &&
         !modalOpen
       ) {
-        entryTime = 0;
+        entryStarted = performance.now();
         camera.position.set(0, eyeHeight + world.ground(0, 23), 23);
         camera.rotation.set(0.015, 0, 0, "YXZ");
         world.setGate(0);
@@ -486,6 +499,13 @@ export function mountRaidChamber(
       world.update(elapsed, camera, 0, motion.matches, false);
       if (visible && !document.hidden && !modalOpen)
         renderer.render(scene, camera);
+      if (ready) {
+        entryStarted = performance.now();
+        entryDeadline = window.setTimeout(
+          finishEntry,
+          entryDuration * 1000 + 100,
+        );
+      }
       syncClock();
       await ready;
     },

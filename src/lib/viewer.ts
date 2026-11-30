@@ -30,6 +30,13 @@ function startRenderer(
   autoOrbit: boolean,
 ): Actions {
   const compact = matchMedia("(pointer: coarse)").matches;
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const software = Boolean(
+    info &&
+    /swiftshader|llvmpipe|softpipe|software rasterizer|basic render/i.test(
+      String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)),
+    ),
+  );
   const renderer = new THREE.WebGLRenderer({
     canvas,
     context: gl,
@@ -59,14 +66,14 @@ function startRenderer(
   controls.autoRotateSpeed = 0.43;
   controls.autoRotate = autoOrbit;
 
-  const model = createAincrad(compact);
+  const model = createAincrad(compact || software);
   scene.add(model.group);
   const skylight = new THREE.HemisphereLight("#d3e1ee", "#777c83", 1.4);
   const sun = new THREE.DirectionalLight("#fff0d9", 2.6);
   sun.position.set(-14, 16, 9);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(
-    compact ? 512 : container.clientWidth >= 640 ? 2048 : 1024,
+    compact || software ? 512 : container.clientWidth >= 640 ? 2048 : 1024,
   );
   Object.assign(sun.shadow.camera, {
     left: -13,
@@ -351,9 +358,11 @@ function startRenderer(
     camera.zoom = cutaway ? 2.1 : 1;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(
-      compact
-        ? 1
-        : Math.min(window.devicePixelRatio || 1, width < 640 ? 1.5 : 1.75),
+      software
+        ? Math.min(1, Math.sqrt(230000 / (width * height)))
+        : compact
+          ? 1
+          : Math.min(window.devicePixelRatio || 1, width < 640 ? 1.5 : 1.75),
     );
     renderer.setSize(width, height, false);
     if (home || firstSize) {
@@ -425,9 +434,26 @@ function startRenderer(
       setFloor(floor);
     },
     flyToFloor(floor, throughShell) {
-      return new Promise<void>((resolve) =>
-        setFloor(floor, true, resolve, throughShell),
-      );
+      return new Promise<void>((resolve) => {
+        // A heavily throttled frame clock can stretch a GSAP tween. Finish
+        // the flight at its destination so it cannot hold the doorway shut.
+        let deadline: number | undefined;
+        setFloor(
+          floor,
+          true,
+          () => {
+            window.clearTimeout(deadline);
+            resolve();
+          },
+          throughShell,
+        );
+        const flight = moving;
+        if (flight)
+          deadline = window.setTimeout(
+            () => flight.progress(1),
+            flight.duration() * 1000 + 100,
+          );
+      });
     },
     setPresented(enabled) {
       controls.enabled = enabled;
